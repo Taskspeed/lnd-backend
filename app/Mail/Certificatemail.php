@@ -39,7 +39,7 @@ class CertificateMail extends Mailable implements ShouldQueue
     public function content(): Content
     {
         return new Content(
-            view: 'certificates.certificate',
+            view: 'emails.certificate',
             with: [
                 'recipientName'  => $this->recipientName,
                 'trainingTitle'  => $this->trainingTitle,

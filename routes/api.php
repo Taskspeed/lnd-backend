@@ -1,13 +1,15 @@
 <?php
 
+use App\Http\Controllers\Arms\EmployeeAttendanceController;
 use App\Http\Controllers\Arms\EmployeeScheduleController;
 use App\Http\Controllers\Auth\AuthController;
+use App\Http\Controllers\Certificate\Template\CertificateTemplateController;
+use App\Http\Controllers\Erms\Assessment\AssessmentController as ErmsAssessmentController;
 use App\Http\Controllers\Erms\Certificate\CertificateController as CertificateCertificateController;
 use App\Http\Controllers\Erms\Documents\DocumentController;
 use App\Http\Controllers\Erms\EmployeeEventController;
 use App\Http\Controllers\Erms\Form\EmployeeEvalautionInstrumentController;
 use App\Http\Controllers\Erms\Form\EmployeeLearnerProgressFormController;
-use App\Http\Controllers\Erms\Assessment\AssessmentController as ErmsAssessmentController;
 use App\Http\Controllers\Erms\Form\EmployeeLearningApplicationMonitoringFormController;
 use App\Http\Controllers\Erms\Form\EmployeeLearningApplicationPlanFormController;
 use App\Http\Controllers\Erms\Form\EmployeeLearningImplementationFormController;
@@ -26,7 +28,6 @@ use App\Http\Controllers\File\ExcelController;
 use App\Http\Controllers\File\PDFController;
 use App\Http\Controllers\HR\CertificateController;
 use App\Http\Controllers\HR\DashboardController;
-use App\Http\Controllers\HR\EmployeeAttendanceController;
 use App\Http\Controllers\HR\EmployeeFormSubmissionController;
 use App\Http\Controllers\HR\NominatedEmployeeController;
 use App\Http\Controllers\HR\OfficeEmployeeController;
@@ -37,11 +38,12 @@ use App\Http\Controllers\Office\BpmController;
 use App\Http\Controllers\Office\DashboardController as OfficeDashboardController;
 use App\Http\Controllers\Office\EmployeeController;
 use App\Http\Controllers\Office\EventController as OfficeEventController;
+
 use App\Http\Controllers\Office\NominationFormController;
 
 use App\Http\Controllers\Office\OfficeController;
-
 use App\Http\Controllers\Print\FormPdfController;
+
 use App\Http\Controllers\ReportController;;
 
 use App\Http\Controllers\User\PermissionController;
@@ -53,14 +55,15 @@ use Illuminate\Support\Facades\Route;
 
 
 
-Route::prefix('mobile')->group(function () {
-    Route::get('/event', [EventAttendanceController::class, 'getListEvent']);
-    Route::get('/event-attendance/{eventScheduleId}', [EventAttendanceController::class, 'getEventScheduleEmployeeAttendance']);
 
-    Route::prefix('scan')->group(function () {
-        Route::post('/attendance', [ScanController::class, 'store']);
-    });
-});
+// Route::prefix('mobile')->group(function () {
+//     Route::get('/event', [EventAttendanceController::class, 'getListEvent']);
+//     Route::get('/event-attendance/{eventScheduleId}', [EventAttendanceController::class, 'getEventScheduleEmployeeAttendance']);
+
+//     Route::prefix('scan')->group(function () {
+//         Route::post('/attendance', [ScanController::class, 'store']);
+//     });
+// });
 
 Route::prefix('certification')->group(function () {
 
@@ -68,11 +71,17 @@ Route::prefix('certification')->group(function () {
     Route::post('/send/{nominatedEmployeeId}', [CertificateController::class, 'send']);
     Route::get('/release', [CertificateController::class, 'employeeCertificateRelease']);
     Route::get('/list/certificate/{controlNo}', [CertificateController::class, 'employeeListOfCertificate']);
+
+    //  Route::get('employee/{controlNo}', [CertificateController::class, 'employeeListOfCertificate']);
+
+    Route::get('/employee/profile/{controlNo}', [CertificateController::class, 'getEmployeeProfile']);
+    Route::get('/training/{controlNo}', [CertificateController::class, 'certificateTraining']);
 });
 
 
 
 Route::prefix('arms')->group(function () {
+    Route::get('/event/employee/{eventScheduleId}', [EmployeeScheduleController::class, 'employeeScheduleEvent']); // list of employee for 
     Route::get('/event/employee/{eventScheduleId}', [EmployeeScheduleController::class, 'employeeScheduleEvent']); // list of employee for 
 });
 
@@ -188,14 +197,14 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/form-submissions/{submissionId}/pdf/evaluation-instrument', [FormPdfController::class, 'evaluationInstrument'])->withoutMiddleware(['auth:sanctum']);
         });
 
-          Route::prefix('assessment')->group(function () {
+        Route::prefix('assessment')->group(function () {
 
             Route::get('/{assessmentId}', [AssessmentController::class, 'getAssessment'])->withoutMiddleware(['auth:sanctum']);
-           
+
             Route::post('/{assessmentId}/submit', [ErmsAssessmentController::class, 'submitAssessmentAnswer'])->withoutMiddleware(['auth:sanctum']);
 
             Route::get('{assessmentId}/result', [ErmsAssessmentController::class, 'myResult'])->withoutMiddleware(['auth:sanctum']);
-                 });
+        });
     });
 
     Route::prefix('notifications')->group(function () {
@@ -395,8 +404,9 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
             });
 
             Route::prefix('attendance')->group(function () {
-                Route::get('/employee/{nominatedEmployeeId}', [EmployeeAttendanceController::class, 'show']);
-                Route::post('/present', [EmployeeAttendanceController::class, 'store']);
+                // Route::get('/{nominatedEmployeeId}', [EmployeeAttendanceController::class, 'show']);
+                Route::get('/data/{nominatedEmployeeId}', [EmployeeAttendanceController::class, 'show']);
+                // Route::post('/present', [EmployeeAttendanceController::class, 'store']);
             });
 
             Route::prefix('documents')->group(function () {
@@ -434,5 +444,14 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
 
     Route::prefix('excel')->group(function () {
         Route::get('/agency-learning-development', [ExcelController::class, 'agencyLearningDevelopmentMonitoringReport']); // list of employee for 
+    });
+
+    Route::prefix('certificate-templates')->group(function () {
+        Route::get('/', [CertificateTemplateController::class, 'index']);
+        Route::post('/store', [CertificateTemplateController::class, 'store']);
+        Route::get('/{certificateTemplateId}/file', [CertificateTemplateController::class, 'file']);
+        Route::delete('/delete/{certificateTemplateId}/file', [CertificateTemplateController::class, 'destroy']);
+        Route::put('/update/{certificateTemplateId}/design', [CertificateTemplateController::class, 'update']);
+        Route::put('/toggle/{certificateTemplateId}', [CertificateTemplateController::class, 'toggleActive']);
     });
 });
