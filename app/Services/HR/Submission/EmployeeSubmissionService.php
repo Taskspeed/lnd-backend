@@ -21,7 +21,7 @@ use Illuminate\Support\Str;
 
 class EmployeeSubmissionService
 {
-     use ResolvesOfficeAbbr;
+    use ResolvesOfficeAbbr;
 
     public function updateSubmission(?array $validated, int $employeeFormSubmissionId)
     {
@@ -138,47 +138,56 @@ class EmployeeSubmissionService
 
     private const REQUIRED_APPROVALS = 6;
 
-  public function submitted(int $perPage, Request $request, int $scheduleId, ?string $office = null, ?string $formStatus = null, ?string $certificateStatus= null)
+ public function submitted(int $perPage, Request $request, int $scheduleId, ?string $office = null, ?string $formStatus = null, ?string $certificateStatus = null)
 {
     $required = self::REQUIRED_APPROVALS;
 
-    // reusable na subquery para sa bilang ng approved forms
-    $approvedSub = fn ($q) => $q
+    $approvedSub = fn($q) => $q
         ->whereColumn('employee_form_submissions.event_id', 'nominated_employees.event_id')
         ->whereColumn('employee_form_submissions.event_schedule_id', 'nominated_employees.event_schedule_id')
         ->where('status', 'Approved');
 
-
-    $list = NominatedEmployee::query()
-        // base filters: laging susundin
+    // base query: ginagamit ng summary at ng list
+    $base = NominatedEmployee::query()
         ->where('nominate_status', 'Approved')
         ->where('event_schedule_id', $scheduleId)
+        ->when($office, fn($q) => $q->where('office', $office))
+        ->when($request->filled('search'), fn($q) =>
+            $q->where('full_name', 'like', '%' . $request->search . '%'));
 
-        // optional filters
-        ->when($office, fn ($q) => $q->where('office', $office))
-        ->when($request->filled('search'), function ($q) use ($request) {
-            $q->where('full_name', 'like', '%' . $request->search . '%');
-        })
+    // SUMMARY: isang query lang, hindi apektado ng pagination o ng form/certificate filters
+    $rows = (clone $base)
+        ->withCount(['formSubmissions as approved_count' => $approvedSub])
+        ->get();
 
-        // form status: complete = may at least $required na approved forms
-        ->when($formStatus === 'complete', function ($q) use ($approvedSub, $required) {
-            $q->whereHas('formSubmissions', $approvedSub, '>=', $required);
-        })
-        ->when($formStatus === 'incomplete', function ($q) use ($approvedSub, $required) {
-            $q->whereHas('formSubmissions', $approvedSub, '<', $required);
-        })
+    $total      = $rows->count();
+    $issued     = $rows->filter(fn($r) => (bool) $r->certificate_issued)->count();
+    $complete   = $rows->filter(fn($r) => (int) $r->approved_count >= $required)->count();
 
-        // certificate: issued / pending
-        ->when($certificateStatus === 'issued', fn ($q) => $q->where('certificate_issued', true))
-        ->when($certificateStatus === 'pending', fn ($q) => $q->where('certificate_issued', false))
+    $summary = [
+        'total_employees'     => $total,
+        'certificate_issued'  => $issued,
+        'certificate_pending' => $total - $issued,
+        'form_complete'       => $complete,
+        'form_incomplete'     => $total - $complete,
+    ];
 
+    // LIST: dagdag na filters + pagination
+    $list = (clone $base)
+        ->when($formStatus === 'complete', fn($q) =>
+            $q->whereHas('formSubmissions', $approvedSub, '>=', $required))
+        ->when($formStatus === 'incomplete', fn($q) =>
+            // kasama na ang walang kahit isang submission
+            $q->whereNot(fn($q) => $q->whereHas('formSubmissions', $approvedSub, '>=', $required)))
+        ->when($certificateStatus === 'issued', fn($q) => $q->where('certificate_issued', true))
+        ->when($certificateStatus === 'pending', fn($q) => $q->where('certificate_issued', false))
         ->withCount([
-            'formSubmissions as pending_count' => fn ($q) => $q
+            'formSubmissions as pending_count' => fn($q) => $q
                 ->whereColumn('employee_form_submissions.event_id', 'nominated_employees.event_id')
                 ->whereColumn('employee_form_submissions.event_schedule_id', 'nominated_employees.event_schedule_id')
                 ->where('status', 'Pending'),
             'formSubmissions as approved_count' => $approvedSub,
-            'formSubmissions as returned_count' => fn ($q) => $q
+            'formSubmissions as returned_count' => fn($q) => $q
                 ->whereColumn('employee_form_submissions.event_id', 'nominated_employees.event_id')
                 ->whereColumn('employee_form_submissions.event_schedule_id', 'nominated_employees.event_schedule_id')
                 ->where('status', 'Returned'),
@@ -192,8 +201,8 @@ class EmployeeSubmissionService
             return [
                 'control_no'            => $nominee->control_no,
                 'full_name'             => $nominee->full_name,
-                'designation'             => $nominee->designation,
-                'status'             => $nominee->status,
+                'designation'           => $nominee->designation,
+                'status'                => $nominee->status,
                 'office'                => $nominee->office,
                 'office_abbr'           => $this->officeAbbr($nominee->office),
                 'event_id'              => $nominee->event_id,
@@ -208,6 +217,10 @@ class EmployeeSubmissionService
             ];
         });
 
-    return $list;
+    return [
+        'summary' => $summary,
+        'list'    => $list,
+    ];
 }
+
 }

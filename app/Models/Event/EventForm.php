@@ -25,4 +25,8 @@ class EventForm extends Model
     {
         return $this->id;
     }
+    
+    public function eventSchedule(){
+        return  $this->hasOne(EventSchedule::class);
+    }
 }
