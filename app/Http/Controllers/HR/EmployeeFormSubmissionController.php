@@ -234,11 +234,12 @@ class EmployeeFormSubmissionController extends Controller
             'schedule' => function ($query) use ($eventId, $eventScheduleId) {
                 $query->with([
                     // 'speaker',
-                    'scheduleDateTime',
+                   'scheduleDateTime.speakers',
                     'office',
                     'eventCore',
                     'eventTechnical',
                     'eventLeadership',
+                    'assessments'
                 ])
                     ->where('event_id', $eventId)
                     ->where('id', $eventScheduleId);

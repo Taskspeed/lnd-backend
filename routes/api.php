@@ -26,6 +26,7 @@ use App\Http\Controllers\Event\Library\SpeakerController;
 use App\Http\Controllers\Event\ScheduleController;
 use App\Http\Controllers\File\ExcelController;
 use App\Http\Controllers\File\PDFController;
+use App\Http\Controllers\HR\AssessmentResultController;
 use App\Http\Controllers\HR\CertificateController;
 use App\Http\Controllers\HR\DashboardController;
 use App\Http\Controllers\HR\EmployeeFormSubmissionController;
@@ -37,19 +38,20 @@ use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Office\BpmController;
 use App\Http\Controllers\Office\DashboardController as OfficeDashboardController;
 use App\Http\Controllers\Office\EmployeeController;
+
 use App\Http\Controllers\Office\EventController as OfficeEventController;
 
 use App\Http\Controllers\Office\NominationFormController;
-
 use App\Http\Controllers\Office\OfficeController;
+
 use App\Http\Controllers\Print\FormPdfController;
 
 use App\Http\Controllers\ReportController;;
-
 use App\Http\Controllers\User\PermissionController;
 use App\Http\Controllers\User\RoleController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
+
 
 
 
@@ -419,7 +421,9 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
         Route::prefix('assessment')->group(function () {
 
             Route::get('/{assessmentId}', [AssessmentController::class, 'getAssessment']);
-            Route::get('print/{assessmentId}', [AssessmentController::class, 'printAssessment']);
+            Route::get('/print/{assessmentId}', [AssessmentController::class, 'printAssessment']);
+            Route::get('/employee/score/{assessmentId}', [AssessmentResultController::class, 'listOfEmployeeScore']);
+            Route::get('/summary/{assessmentId}', [AssessmentResultController::class, 'assessmentSummary']);
         });
     });
 

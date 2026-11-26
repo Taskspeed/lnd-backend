@@ -33,5 +33,6 @@ class AssessmentQuestion extends Model
     ];
 
     public function options() { return $this->hasMany(AssessmentOption::class); }
+    public function answers() { return $this->hasMany(AssessmentAnswer::class); }
 
 }
