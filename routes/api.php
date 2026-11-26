@@ -238,6 +238,8 @@ Route::middleware(['auth:sanctum', 'role:office_admin'])->group(function () {
             Route::get('/nomination-list', [EmployeeController::class, 'index']);
             Route::put('/nominated-employee/{nominatedEmployeeId}/reason', [EmployeeController::class, 'editReason']);
             Route::delete('/delete/{nominatedEmployeeId}', [EmployeeController::class, 'destory']); //  employee remove on the nominated event
+            Route::get('/leave/application/checker', [EmployeeController::class, 'leaveApplicationChecker']);
+
         });
 
         Route::prefix('event')->group(function () {

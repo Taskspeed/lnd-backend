@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Office;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Office\NominatedEmployeeRequest;
 use App\Models\Employee\NominatedEmployee;
+use App\Models\LMS\LeaveApplication;
 use App\Services\Office\EmployeeService;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;
@@ -32,7 +33,7 @@ class EmployeeController extends Controller
             $trainingName = $request->query('training_name');
             $sgFrom = $request->filled('sg_from') ? (int) $request->query('sg_from') : null;
             $sgTo = $request->filled('sg_to') ? (int) $request->query('sg_to') : null;
-            $result = $this->employeeService->employeeListForNomination($trainingName, $user,$sgFrom, $sgTo);
+            $result = $this->employeeService->employeeListForNomination($trainingName, $user, $sgFrom, $sgTo);
 
             return $this->successMessage($result, 'Success fetch employee list for nomination', 200);
         } catch (\Throwable $e) {
@@ -124,5 +125,29 @@ class EmployeeController extends Controller
         return response($photo['contents'], 200)
             ->header('Content-Type', $photo['mime'])
             ->header('Cache-Control', 'public, max-age=3600');
+    }
+
+    public function leaveApplicationChecker(Request $request)
+    {
+        // Nasa labas ng try para 422 ang ibabalik kapag mali ang input, hindi 500
+        $validated = $request->validate([
+            'control_no'      => 'required|string',
+            'schedule_date'   => 'required|array|min:1',
+            'schedule_date.*' => 'required|date_format:Y-m-d',
+        ]);
+
+        try {
+            $result = $this->employeeService->checker($validated);
+
+            // Ang message ay hiwalay sa data, gaya ng response na inaasahan ng frontend
+            $message = $result['message'];
+            unset($result['message']);
+
+            return $this->successMessage($result, $message, 200);
+        } catch (\Throwable $e) {
+            report($e);
+
+            return $this->errorMessage('Failed to check leave applications.', 500);
+        }
     }
 }

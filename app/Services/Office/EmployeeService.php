@@ -6,6 +6,7 @@ use App\Models\Employee\NominatedEmployee;
 use App\Models\Event\Event;
 use App\Models\Event\EventSchedule;
 use App\Models\Event\EventScheduleDateTime;
+use App\Models\LMS\LeaveApplication;
 use App\Models\RSP\vwEmployee;
 use App\Models\RSP\xPersonal;
 use App\Models\User;
@@ -362,6 +363,75 @@ class EmployeeService
         return [
             'contents' => $contents,
             'mime'     => mime_content_type($path) ?: 'image/jpeg',
+        ];
+    }
+
+    // Mga status na bibilangin bilang conflict
+    private const ACTIVE_LEAVE_STATUSES = ['APPROVED', 'PENDING_HR'];
+
+    /**
+     * I-check kung may leave ang employee na tumatama sa mga date ng training.
+     *
+     * @return array{has_conflict: bool, matched_dates: array, conflicts: array, message: string}
+     */
+    public function checker(array $validated): array
+    {
+        // Walang duplicate sa mga ipinadala
+        $requestedDates = array_values(array_unique($validated['schedule_date']));
+
+        $leaves = LeaveApplication::where('employee_control_no', $validated['control_no'])
+            ->whereIn('status', self::ACTIVE_LEAVE_STATUSES)
+            ->get();
+
+        $conflicts    = [];
+        $matchedDates = [];
+
+        foreach ($leaves as $leave) {
+            // Kung naka-cast na array sa model, array na ito; kung hindi, JSON string
+            $leaveDates = $leave->selected_dates;
+            if (is_string($leaveDates)) {
+                $leaveDates = json_decode($leaveDates, true) ?? [];
+            }
+
+            // Mga date na nasa request AT nasa leave
+            $overlap = array_values(array_intersect($requestedDates, $leaveDates));
+
+            if (!empty($overlap)) {
+                $matchedDates = array_merge($matchedDates, $overlap);
+                $conflicts[]  = [
+                    'leave'         => $leave,
+                    'matched_dates' => $overlap,
+                ];
+            }
+        }
+
+        $matchedDates = array_values(array_unique($matchedDates));
+        sort($matchedDates);
+
+        $hasConflict = !empty($conflicts);
+
+        // Pangalan galing sa conflicting leave; kung wala, "The employee"
+        $employeeName = collect($conflicts)->first()['leave']->employee_name
+            ?? $leaves->first()?->employee_name
+            ?? 'The employee';
+
+        if ($hasConflict) {
+            $leaveStatuses = collect($conflicts)
+                ->map(fn($c) => $c['leave']->status)
+                ->unique()
+                ->values()
+                ->implode(', ');
+
+            $message = "{$employeeName} cannot be nominated because the employee has an existing leave application ({$leaveStatuses}) that conflicts with the scheduled training dates. If the employee wishes to attend the training, the leave application must first be cancelled. Please inform the employee and coordinate with HR.";
+        } else {
+            $message = "No conflicting leave application was found for {$employeeName}. The employee is eligible for training nomination.";
+        }
+
+        return [
+            'has_conflict'  => $hasConflict,
+            'matched_dates' => $matchedDates,
+            'conflicts'     => $conflicts,
+            'message'       => $message,
         ];
     }
 }
