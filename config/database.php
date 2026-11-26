@@ -113,6 +113,7 @@ return [
             // 'encrypt' => env('DB_ENCRYPT', 'yes'),
             // 'trust_server_certificate' => env('DB_TRUST_SERVER_CERTIFICATE', 'false'),
         ],
+        // RSP
          'second_db' => [
             'driver'   => 'sqlsrv',
             'host'     => env('SECOND_DB_HOST', 'localhost'),
@@ -126,6 +127,22 @@ return [
             'trust_server_certificate' => env('SECOND_DB_TRUST_SERVER_CERTIFICATE', 'true'),
             'encrypt'  => env('SECOND_DB_ENCRYPT', 'false'),
         ],
+
+
+            'LMS_DB' => [
+            'driver'   => 'sqlsrv',
+            'host'     => env('LMS_DB_HOST', 'localhost'),
+            'port'     => env('LMS_DB_PORT', '1433'),
+            'database' => env('LMS_DB_DATABASE', 'laravel'),
+            'username' => env('LMS_DB_USERNAME', ''),
+            'password' => env('LMS_DB_PASSWORD', ''),
+            'charset'  => 'utf8',
+            'prefix'   => '',
+            'prefix_indexes' => true,
+            'trust_server_certificate' => env('LMS_DB_TRUST_SERVER_CERTIFICATE', 'true'),
+            'encrypt'  => env('LMS_DB_ENCRYPT', 'false'),
+        ],
+
 
            'ARMS_DB' => [
             'driver'   => 'mysql',
