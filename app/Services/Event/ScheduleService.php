@@ -24,53 +24,53 @@ class ScheduleService
 {
     use TimeFormat;
     private function createQuestions(Assessment $assessment, array $questions): void
-{
-    foreach ($questions as $index => $q) {
-        $question = $assessment->questions()->create([
-            'question'      => $q['question'],
-            'question_type' => $q['question_type'],
-            'points'        => $q['points'] ?? 0,
-            'sort_order'    => $index + 1,
-        ]);
-
-        foreach ($q['options'] ?? [] as $option) {
-            $question->options()->create([
-                'option_text' => $option['option_text'],
-                'is_correct'  => $option['is_correct'] ?? false,
+    {
+        foreach ($questions as $index => $q) {
+            $question = $assessment->questions()->create([
+                'question'      => $q['question'],
+                'question_type' => $q['question_type'],
+                'points'        => $q['points'] ?? 0,
+                'sort_order'    => $index + 1,
             ]);
+
+            foreach ($q['options'] ?? [] as $option) {
+                $question->options()->create([
+                    'option_text' => $option['option_text'],
+                    'is_correct'  => $option['is_correct'] ?? false,
+                ]);
+            }
         }
     }
-}
 
-private function questionsChanged(Assessment $assessment, array $incoming): bool
-{
-    $existing = $assessment->questions
-        ->sortBy('sort_order')
-        ->map(fn ($q) => [
-            'question'      => $q->question,
-            'question_type' => $q->question_type,
-            'points'        => $q->points,
-            'options'       => $q->options->sortBy('id')->map(fn ($o) => [
-                'option_text' => $o->option_text,
-                'is_correct'  => $o->is_correct,
+    private function questionsChanged(Assessment $assessment, array $incoming): bool
+    {
+        $existing = $assessment->questions
+            ->sortBy('sort_order')
+            ->map(fn($q) => [
+                'question'      => $q->question,
+                'question_type' => $q->question_type,
+                'points'        => $q->points,
+                'options'       => $q->options->sortBy('id')->map(fn($o) => [
+                    'option_text' => $o->option_text,
+                    'is_correct'  => $o->is_correct,
+                ])->all(),
+            ])->all();
+
+        return $this->normalizeQuestions($existing) !== $this->normalizeQuestions($incoming);
+    }
+
+    private function normalizeQuestions(array $questions): array
+    {
+        return collect($questions)->values()->map(fn($q) => [
+            'question' => trim($q['question'] ?? ''),
+            'type'     => $q['question_type'] ?? null,
+            'points'   => (int) ($q['points'] ?? 0),
+            'options'  => collect($q['options'] ?? [])->values()->map(fn($o) => [
+                'text'    => trim($o['option_text'] ?? ''),
+                'correct' => (bool) ($o['is_correct'] ?? false),
             ])->all(),
         ])->all();
-
-    return $this->normalizeQuestions($existing) !== $this->normalizeQuestions($incoming);
-}
-
-private function normalizeQuestions(array $questions): array
-{
-    return collect($questions)->values()->map(fn ($q) => [
-        'question' => trim($q['question'] ?? ''),
-        'type'     => $q['question_type'] ?? null,
-        'points'   => (int) ($q['points'] ?? 0),
-        'options'  => collect($q['options'] ?? [])->values()->map(fn ($o) => [
-            'text'    => trim($o['option_text'] ?? ''),
-            'correct' => (bool) ($o['is_correct'] ?? false),
-        ])->all(),
-    ])->all();
-}
+    }
 
     public function addSchedule(?array $validated)
     {
@@ -95,7 +95,7 @@ private function normalizeQuestions(array $questions): array
                 'form_due_date'          => $validated['form_due_date'] ?? null,
                 'sg_from'   => $validated['sg_from'] ?? null,
                 'sg_to'  => $validated['sg_to'] ?? null,
-                  'is_assessment_open' => $validated['is_assessment_open'] ?? false,
+                'is_assessment_open' => $validated['is_assessment_open'] ?? false,
             ]);
 
             $event  = Event::find($validated['event_id']);
@@ -127,7 +127,7 @@ private function normalizeQuestions(array $questions): array
 
             ]);
 
-        
+
 
             foreach ($validated['employee'] as $emp) {
                 EventEmployeeTag::create([
@@ -161,10 +161,10 @@ private function normalizeQuestions(array $questions): array
                 $dateTime = EventScheduleDateTime::create([
                     'event_schedule_id' => $schedule->id,
                     'schedule_date'     => $dt['schedule_date'] ?? null,
-                    'morning_in'        => $dt['morning_in'] ?? null,
-                    'morning_out'       => $dt['morning_out'] ?? null,
-                    'afternoon_in'      => $dt['afternoon_in'] ?? null,
-                    'afternoon_out'     => $dt['afternoon_out'] ?? null,
+                    'time_in_from'        => $dt['time_in_from'] ?? null,
+                    'time_in_to'       => $dt['time_in_to'] ?? null,
+                    'time_out_from'      => $dt['time_out_from'] ?? null,
+                    'time_out_to'     => $dt['time_out_to'] ?? null,
                 ]);
 
                 foreach ($dt['speakers'] ?? [] as $speaker) {
@@ -181,7 +181,7 @@ private function normalizeQuestions(array $questions): array
             foreach ($validated['assessment'] ?? [] as $a) {
                 $assessment = Assessment::create([
                     'event_schedule_id' => $schedule->id,
-                 'description'              => $a['description'],          // pre_test | post_test
+                    'description'              => $a['description'],          // pre_test | post_test
                     'title'             => $a['title'] ?? null,
                     'passing_score'     => $a['passing_score'] ?? 0,
                 ]);
@@ -349,43 +349,43 @@ private function normalizeQuestions(array $questions): array
                 'problem_solving_decision_making'  => $validated['problem_solving_decision_making'] ?? false,
             ]);
 
-    
 
-          $keepIds = [];
 
-foreach ($validated['assessment'] ?? [] as $a) {
-    // hanapin lang sa assessments ng schedule na ito
-    $assessment = !empty($a['id'])
-        ? $schedule->assessments()->with('questions.options')->find($a['id'])
-        : null;
+            $keepIds = [];
 
-    $data = [
-        'description'   => $a['description'] ?? null,
-        'title'         => $a['title'] ?? null,
-        'passing_score' => $a['passing_score'] ?? 0,
-    ];
+            foreach ($validated['assessment'] ?? [] as $a) {
+                // hanapin lang sa assessments ng schedule na ito
+                $assessment = !empty($a['id'])
+                    ? $schedule->assessments()->with('questions.options')->find($a['id'])
+                    : null;
 
-    // BAGONG assessment
-    if (!$assessment) {
-        $assessment = $schedule->assessments()->create($data);
-        $this->createQuestions($assessment, $a['questions'] ?? []);
-        $keepIds[] = $assessment->id;
-        continue;
-    }
+                $data = [
+                    'description'   => $a['description'] ?? null,
+                    'title'         => $a['title'] ?? null,
+                    'passing_score' => $a['passing_score'] ?? 0,
+                ];
 
-    // EXISTING: laging i-update ang title/description/passing score (hindi nabubura ang id)
-    $assessment->update($data);
-    $keepIds[] = $assessment->id;
+                // BAGONG assessment
+                if (!$assessment) {
+                    $assessment = $schedule->assessments()->create($data);
+                    $this->createQuestions($assessment, $a['questions'] ?? []);
+                    $keepIds[] = $assessment->id;
+                    continue;
+                }
 
-    // questions: i-rebuild LANG kung talagang may nagbago
-    if ($this->questionsChanged($assessment, $a['questions'] ?? [])) {
-        $assessment->questions()->delete(); // cascade lang dito sa assessment na ito
-        $this->createQuestions($assessment, $a['questions'] ?? []);
-    }
-}
+                // EXISTING: laging i-update ang title/description/passing score (hindi nabubura ang id)
+                $assessment->update($data);
+                $keepIds[] = $assessment->id;
 
-// tanggalin lang ang mga assessment na inalis talaga ng user
-$schedule->assessments()->whereNotIn('id', $keepIds)->delete();
+                // questions: i-rebuild LANG kung talagang may nagbago
+                if ($this->questionsChanged($assessment, $a['questions'] ?? [])) {
+                    $assessment->questions()->delete(); // cascade lang dito sa assessment na ito
+                    $this->createQuestions($assessment, $a['questions'] ?? []);
+                }
+            }
+
+            // tanggalin lang ang mga assessment na inalis talaga ng user
+            $schedule->assessments()->whereNotIn('id', $keepIds)->delete();
 
             $schedule->form()->delete();
 
@@ -415,10 +415,10 @@ $schedule->assessments()->whereNotIn('id', $keepIds)->delete();
                 $dateTime = EventScheduleDateTime::create([
                     'event_schedule_id' => $schedule->id,
                     'schedule_date'     => $dt['schedule_date'] ?? null,
-                    'morning_in'        => $dt['morning_in'] ?? null,
-                    'morning_out'       => $dt['morning_out'] ?? null,
-                    'afternoon_in'      => $dt['afternoon_in'] ?? null,
-                    'afternoon_out'     => $dt['afternoon_out'] ?? null,
+                    'time_in_from'        => $dt['time_in_from'] ?? null,
+                    'time_in_to'       => $dt['time_in_to'] ?? null,
+                    'time_out_from'      => $dt['time_out_from'] ?? null,
+                    'time_out_to'     => $dt['time_out_to'] ?? null,
                 ]);
 
                 foreach ($dt['speakers'] ?? [] as $speaker) {
@@ -434,35 +434,7 @@ $schedule->assessments()->whereNotIn('id', $keepIds)->delete();
             // ---------- ARMS sync (huling hakbang) ----------
             $event = Event::find($schedule->event_id);
 
-            Tblevent::query()->getConnection()->transaction(function () use ($schedule, $event, $validated) {
-
-                // Burahin muna ang lumang ARMS rows ng schedule na ito
-                Tblevent::where('event_schedule_id', $schedule->id)->delete();
-
-                // Kung naka-on ang sync, gumawa ng bago mula sa bagong dates/times
-                if (!empty($validated['sync_to_arms'])) {
-                    foreach ($validated['DateTime'] ?? [] as $dt) {
-                        foreach ([['morning_in', 'morning_out'], ['afternoon_in', 'afternoon_out']] as [$in, $out]) {
-
-                            if (empty($dt[$in]) && empty($dt[$out])) {
-                                continue;
-                            }
-
-                            Tblevent::create([
-                                'Event_name'        => $event->title_name,
-                                'Event_date'        => $dt['schedule_date'] ?? null,
-                                'Event_from'        => $this->toTime24($dt[$in] ?? null),
-                                'Event_to'          => $this->toTime24($dt[$out] ?? null),
-                                'Event_venue'       => $validated['venue_name'] ?? null,
-                                'userid'            => 0,
-                                'is_lnd_event'      => true,
-                                'date_created'      => now()->format('Y-m-d H:i:s'),
-                                'event_schedule_id' => $schedule->id,
-                            ]);
-                        }
-                    }
-                }
-            });
+            $this->syncArms($schedule, $event, $validated);
 
             return $schedule->load(['office', 'scheduleDateTime.speakers']);
         });
@@ -509,7 +481,7 @@ $schedule->assessments()->whereNotIn('id', $keepIds)->delete();
     public function eventViewSchedule(int $scheduleId)
     {
 
-        $schedule  = EventSchedule::with(['eventCore', 'eventTechnical', 'eventLeaderShip', 'office', 'form', 'employeeTag','assessments', 'scheduleDateTime' => function ($query) {
+        $schedule  = EventSchedule::with(['eventCore', 'eventTechnical', 'eventLeaderShip', 'office', 'form', 'employeeTag', 'assessments', 'scheduleDateTime' => function ($query) {
             $query->with('speakers');
         },])->find($scheduleId);
 
@@ -519,4 +491,86 @@ $schedule->assessments()->whereNotIn('id', $keepIds)->delete();
 
         return $schedule;
     }
+
+   private function syncArms(EventSchedule $schedule, Event $event, array $validated): void
+{
+    Tblevent::query()->getConnection()->transaction(function () use ($schedule, $event, $validated) {
+
+        // AM = morning, PM = afternoon (iisang basehan para sa desired at existing)
+        $slotOf = function ($from, $to) {
+            $time = $from ?: $to;
+            if (!$time) return 'morning';
+            return ((int) substr((string) $time, 0, 2)) < 12 ? 'morning' : 'afternoon';
+        };
+
+        // 1) GUSTONG rows, keyed by petsa + morning/afternoon
+        $desired = [];
+
+        if (!empty($validated['sync_to_arms'])) {
+            foreach ($validated['DateTime'] ?? [] as $dt) {
+                $date = !empty($dt['schedule_date'])
+                    ? \Carbon\Carbon::parse($dt['schedule_date'])->format('Y-m-d')
+                    : null;
+
+                foreach ([['time_in_from', 'time_in_to'], ['time_out_from', 'time_out_to']] as [$in, $out]) {
+                    if (empty($dt[$in]) && empty($dt[$out])) {
+                        continue;
+                    }
+
+                    $from = $this->toTime24($dt[$in] ?? null);
+                    $to   = $this->toTime24($dt[$out] ?? null);
+
+                    $desired["{$date}|" . $slotOf($from, $to)] = [
+                        'Event_name'  => $event->title_name,
+                        'Event_date'  => $date,
+                        'Event_from'  => $from,
+                        'Event_to'    => $to,
+                        'Event_venue' => $validated['venue_name'] ?? null,
+                    ];
+                }
+            }
+        }
+
+        // 2) EXISTING rows
+        $existing = Tblevent::where('event_schedule_id', $schedule->id)->get();
+        $seen = [];
+
+        foreach ($existing as $row) {
+            $key = substr((string) $row->Event_date, 0, 10)
+                . '|' . $slotOf($row->Event_from, $row->Event_to);
+
+            // wala na sa bagong schedule (o duplicate) -> burahin
+            if (!isset($desired[$key]) || isset($seen[$key])) {
+                $row->delete();
+                continue;
+            }
+
+            $seen[$key] = true;
+
+            // nandiyan pa ang slot: i-update lang (pareho ang ID)
+            $row->Event_name  = $desired[$key]['Event_name'];
+            $row->Event_from  = $desired[$key]['Event_from'];
+            $row->Event_to    = $desired[$key]['Event_to'];
+            $row->Event_venue = $desired[$key]['Event_venue'];
+
+            if ($row->isDirty()) {
+                $row->save();
+            }
+        }
+
+        // 3) Gumawa lang ng row para sa BAGONG petsa/slot na wala pa
+        foreach ($desired as $key => $attrs) {
+            if (isset($seen[$key])) {
+                continue;
+            }
+
+            Tblevent::create($attrs + [
+                'userid'            => 0,
+                'is_lnd_event'      => true,
+                'date_created'      => now()->format('Y-m-d H:i:s'),
+                'event_schedule_id' => $schedule->id,
+            ]);
+        }
+    });
+}
 }

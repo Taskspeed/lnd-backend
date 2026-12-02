@@ -37,7 +37,7 @@ class DashboardController extends Controller
                     $query->select('id', 'title_name', 'learning_intervention');
                 },
                 'scheduleDateTime' => function ($query) use ($year, $month) {
-                    $query->select('id', 'schedule_date', 'event_schedule_id', 'morning_in', 'morning_out', 'afternoon_in', 'afternoon_out')
+                    $query->select('id', 'schedule_date', 'event_schedule_id', 'time_in_from', 'time_in_to', 'time_out_from', 'time_out_to')
                         ->whereYear('schedule_date', $year)
                         ->whereMonth('schedule_date', $month);
                 },
@@ -74,7 +74,7 @@ class DashboardController extends Controller
                 $query->where('office_name', $userAuth->office);
             })
             // i-load ang LAHAT ng dates para tama ang computedStatus
-            ->with('scheduleDateTime:id,schedule_date,event_schedule_id,morning_in,morning_out,afternoon_in,afternoon_out','office')
+            ->with('scheduleDateTime:id,schedule_date,event_schedule_id,time_in_from,time_in_to,time_out_from,time_out_to','office')
             ->get();
 
           $data = [

@@ -37,7 +37,7 @@ class EventUpdateScheduleRequest extends FormRequest
             'learning_intervention' => 'nullable|string',
             'sync_to_arms' => 'nullable|boolean',
     
-           'is_assessment_open' => 'nullable|boolean',
+            'is_assessment_open' => 'nullable|boolean',
 
             'form_open_date' => 'nullable|date_format:Y-m-d h:i A',
             'form_due_date' => 'nullable|date_format:Y-m-d h:i A',
@@ -48,10 +48,11 @@ class EventUpdateScheduleRequest extends FormRequest
             //schedule Date and time 
             'DateTime' => 'nullable|array',
             'DateTime.*.schedule_date' => 'nullable|date_format:Y-m-d',
-            'DateTime.*.morning_in' => 'nullable|date_format:h:i A',
-            'DateTime.*.morning_out' => 'nullable|date_format:h:i A',
-            'DateTime.*.afternoon_in' => 'nullable|date_format:h:i A',
-            'DateTime.*.afternoon_out' => 'nullable|date_format:h:i A',
+            'DateTime.*.time_in_from' => 'nullable|date_format:h:i A',
+            'DateTime.*.time_in_to' => 'nullable|date_format:h:i A',
+            'DateTime.*.time_out_from' => 'nullable|date_format:h:i A',
+            'DateTime.*.time_out_to' => 'nullable|date_format:h:i A',
+
             'DateTime.*.speakers'               => ['nullable', 'array'],
             'DateTime.*.speakers.*.speaker_id' => ['required', 'integer', 'exists:speakers,id'],
             'DateTime.*.speakers.*.speaker_name' => ['required', 'string', 'max:255'],

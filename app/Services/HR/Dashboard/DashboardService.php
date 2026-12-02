@@ -41,7 +41,7 @@ class DashboardService
             ->with(['event' => function ($query) {
                 $query->select('id', 'title_name', 'learning_intervention');
             }, 'scheduleDateTime' => function ($query) use ($year, $month) {
-                $query->select('id', 'schedule_date', 'event_schedule_id', 'morning_in', 'morning_out', 'afternoon_in', 'afternoon_out')
+                $query->select('id', 'schedule_date', 'event_schedule_id', 'time_in_from', 'time_in_to', 'time_out_from', 'time_out_to')
                     ->whereYear('schedule_date', $year)
                     ->whereMonth('schedule_date', $month);
             }])
@@ -65,7 +65,7 @@ class DashboardService
                 $query->whereBetween('schedule_date', [$start->toDateString(), $end->toDateString()]);
             })
             // i-load ang LAHAT ng dates para tama ang computedStatus
-            ->with('scheduleDateTime:id,schedule_date,event_schedule_id,morning_in,morning_out,afternoon_in,afternoon_out')
+            ->with('scheduleDateTime:id,schedule_date,event_schedule_id,time_in_from,time_in_to,time_out_from,time_out_to')
             ->get();
 
         $data = [

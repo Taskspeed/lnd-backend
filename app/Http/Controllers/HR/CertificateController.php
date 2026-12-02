@@ -14,6 +14,7 @@ use App\Models\RSP\vwEmployee;
 use App\Models\RSP\xPersonalAddt;
 use App\Models\RSP\xTraining;
 use App\Notifications\CertificationReceivedNotification;
+use App\Services\Attendance\AttendanceSummaryService;
 use App\Services\Certificate\Template\CertificateTemplateRendererService;
 use App\Services\HR\Certification\CertificateService;
 use App\Traits\ApiResponseTrait;
@@ -35,10 +36,12 @@ class CertificateController extends Controller
 
 
     protected CertificateService $certificateService;
+    protected  AttendanceSummaryService $attendanceService;
 
-    public function __construct(CertificateService $certificateService)
+    public function __construct(CertificateService $certificateService, AttendanceSummaryService $attendanceService)
     {
         $this->certificateService = $certificateService;
+        $this->attendanceService = $attendanceService;
     }
     private function makePdf(array $data, ?int $templateId)
     {
@@ -196,23 +199,22 @@ class CertificateController extends Controller
 
         $event    = Event::find($nominee->event_id);
         $schedule = EventSchedule::with('scheduleDateTime')->find($nominee->event_schedule_id);
+        $earned = $this->attendanceService->totalHours($nominatedEmployeeId);
 
-        $dates = $schedule?->scheduleDateTime?->pluck('schedule_date')->filter()->sort()->values();
 
         return [
             'recipientName'  => $nominee->full_name,
             'trainingTitle'  => $event?->title_name ?? '',
-            'signatoryName'  => 'Nick Sherlock',
-            'signatoryTitle' => 'Manager',
-            'dateIssued'     => now()->format('F d, Y'),
-            'hours'          => $schedule?->hours ?? '',
-            'conducted_by'   => $schedule?->conducted_by ?? '',
+            'earned_hours'   => $earned['hours'],   // hal. 18
             'type_name'      => $schedule?->type_name ?? '',
-            'dateFrom'       => $dates?->first()?->format('m/d/Y'),
-            'dateTo'         => $dates?->last()?->format('m/d/Y'),
             'dates'          => $schedule
                 ? $this->formatDateRanges($schedule->scheduleDateTime)
                 : null,   // hal. "October 1 - 2, 2026"
+            'venue_name'      => $schedule?->venue_name ?? '',
+            'mode_name'      => $schedule?->mode_name ?? '',
+            'category_name'      => $schedule?->category_name ?? '',
+            'conducted_by'      => $schedule?->conducted_by ?? '',
+            'event_hours'      => $schedule?->hours ?? '',
         ];
     }
 

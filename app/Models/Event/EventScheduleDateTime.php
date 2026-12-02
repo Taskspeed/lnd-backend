@@ -14,10 +14,10 @@ class EventScheduleDateTime extends Model
     protected $fillable = [
         // 'time_in',
         // 'time_out',
-        'morning_in',
-        'morning_out',
-        'afternoon_in',
-        'afternoon_out',
+        'time_in_from',
+        'time_in_to',
+        'time_out_from',
+        'time_out_to',
         'event_schedule_id',
         'schedule_date',
     ];
@@ -31,10 +31,10 @@ class EventScheduleDateTime extends Model
     protected $casts = [
         // 'time_in'   => TimeFormatCast::class,
         // 'time_out'  => TimeFormatCast::class,
-        'morning_in'   => TimeFormatCast::class,
-        'morning_out'  => TimeFormatCast::class,
-        'afternoon_in'  => TimeFormatCast::class,
-        'afternoon_out'  => TimeFormatCast::class,
+        'time_in_from'   => TimeFormatCast::class,
+        'time_in_to'  => TimeFormatCast::class,
+        'time_out_from'  => TimeFormatCast::class,
+        'time_out_to'  => TimeFormatCast::class,
         'event_schedule_id' => 'integer',
         'schedule_date' =>  'date:F d, Y'
     ];
@@ -52,7 +52,7 @@ class EventScheduleDateTime extends Model
     }
 
     public function speakers()
-{
-    return $this->hasMany(EventSpeaker::class, 'schedule_date_time_id');
-}
+    {
+        return $this->hasMany(EventSpeaker::class, 'schedule_date_time_id');
+    }
 }

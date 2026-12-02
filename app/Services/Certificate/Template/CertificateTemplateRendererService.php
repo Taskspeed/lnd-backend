@@ -9,7 +9,7 @@ use Illuminate\Support\Facades\Storage;
 
 class CertificateTemplateRendererService
 {
-   // Mga font na meron ang DomPDF. Ang iba (hal. Brush Script) ay kailangang i-install.
+    // Mga font na meron ang DomPDF. Ang iba (hal. Brush Script) ay kailangang i-install.
     private const FONTS = [
         'Arial'           => 'Helvetica, sans-serif',
         'Verdana'         => 'DejaVu Sans, sans-serif',
@@ -25,12 +25,16 @@ class CertificateTemplateRendererService
         // Dapat tugma ang mga key na ito sa VARIABLES ng Designer
         $vars = [
             'fullname'     => $data['recipientName'] ?? '',
-            'hour'         => $data['hours'] ?? '',
+            'hour'         => $data['earned_hours'] ?? '',
             'type'         => $data['type_name'] ?? '',
             'event'        => $data['trainingTitle'] ?? '',
-            'dates'        => $data['dates'] ?? '',
+            'date_of_training'        => $data['dates'] ?? '',
             'conducted_by' => $data['conducted_by'] ?? '',
-            'date_issued'  => $data['dateIssued'] ?? '',
+            'venue' => $data['venue_name'] ?? '',
+            'mode' => $data['mode_name'] ?? '',
+            'category' => $data['category_name'] ?? '',
+            // 'date_issued'  => $data['dateIssued'] ?? '',
+            'event_hours'         => $data['event_hours'] ?? '',
         ];
 
         // Image: canvas ay px (96dpi) -> pt = x0.75. PDF: canvas ay pt na.
@@ -43,7 +47,7 @@ class CertificateTemplateRendererService
             ->map(function ($el) use ($vars, $unit) {
                 $text = preg_replace_callback(
                     '/\{\{(\w+)\}\}/',
-                    fn ($m) => (string) ($vars[$m[1]] ?? ''),
+                    fn($m) => (string) ($vars[$m[1]] ?? ''),
                     $el['text'] ?? ''
                 );
 

@@ -394,6 +394,7 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
             ]);
             Route::get('/list/forms/', [EmployeeFormSubmissionController::class, 'index']);
             Route::get('/forms', [EmployeeFormSubmissionController::class, 'show']);
+            Route::get('/list/assessment/', [EmployeeFormSubmissionController::class, 'employeeAssessment']);
             Route::get('/{controlNo}/photo', [EmployeeController::class, 'photo'])->withoutMiddleware([
                 'auth:sanctum',
                 'role:hr_admin'

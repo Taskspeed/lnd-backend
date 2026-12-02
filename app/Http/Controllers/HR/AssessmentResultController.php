@@ -15,9 +15,7 @@ class AssessmentResultController extends Controller
 {
     use ApiResponseTrait;
 
-    // ---------------------------------------------------------------
-    // LISTAHAN NG SCORE (may search at pagination)
-    // ---------------------------------------------------------------
+
 // ---------------------------------------------------------------
 // LISTAHAN NG SCORE (may search, filters at pagination)
 // ---------------------------------------------------------------

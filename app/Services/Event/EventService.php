@@ -530,10 +530,10 @@ class EventService
                 $dateTime = EventScheduleDateTime::create([
                     'event_schedule_id' => $schedule->id,
                     'schedule_date'     => $dt['schedule_date'] ?? null,
-                    'morning_in'        => $dt['morning_in'] ?? null,
-                    'morning_out'       => $dt['morning_out'] ?? null,
-                    'afternoon_in'      => $dt['afternoon_in'] ?? null,
-                    'afternoon_out'     => $dt['afternoon_out'] ?? null,
+                    'time_in_from'        => $dt['time_in_from'] ?? null,
+                    'time_in_to'       => $dt['time_in_to'] ?? null,
+                    'time_out_from'      => $dt['time_out_from'] ?? null,
+                    'time_out_to'     => $dt['time_out_to'] ?? null,
                 ]);
 
                 foreach ($dt['speakers'] ?? [] as $speaker) {

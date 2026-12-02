@@ -52,6 +52,9 @@ class EventSchedule extends Model
         'sg_from' => 'integer',
         //  'form_open_date' => 'immutable_datetime',
          'is_assessment_open'=> 'boolean',
+         'form_open_date' => 'datetime:M j, Y \a\t g:i A',
+          'form_due_date' => 'datetime:M j, Y \a\t g:i A', // kahit may format, Carbon pa rin ang value
+
     ];
 
     protected $appends = ['scheduleId', 'computedStatus'];
@@ -147,4 +150,10 @@ class EventSchedule extends Model
 
     public function assessments() { return $this->hasMany(Assessment::class); }
  
+
+      public function employeeSubmission()
+    {
+        return $this->hasMany(EmployeeFormSubmission::class);
+    }
+
 }
