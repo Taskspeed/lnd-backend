@@ -16,10 +16,10 @@ class EventDepartment extends Model
     ];
 
     protected $appends = ['departmentId'];
-    protected $hidden = ['id','created_at','updated_at'];
-       protected $casts = [ 
-           'event_schedule_id' => 'integer',
-               'number_of_attendees' => 'integer',
+    protected $hidden = ['id', 'created_at', 'updated_at'];
+    protected $casts = [
+        'event_schedule_id' => 'integer',
+        'number_of_attendees' => 'integer',
     ];
 
     public function getdepartmentIdAttribute()

@@ -55,4 +55,8 @@ class EventScheduleDateTime extends Model
     {
         return $this->hasMany(EventSpeaker::class, 'schedule_date_time_id');
     }
+        public function nonAttendanceSubmission()
+        {
+            return $this->hasOne(EmployeeNonAttendanceSubmission::class, 'schedule_date_time_id');
+        }
 }

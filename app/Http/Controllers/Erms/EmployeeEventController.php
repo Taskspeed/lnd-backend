@@ -45,7 +45,7 @@ class EmployeeEventController extends Controller
         $employee = NominatedEmployee::where('nominate_status', 'Approved')
             ->where('control_no', $controlNo)
             ->with('event.schedule.scheduleDateTime')
-            ->select('event_id', 'control_no', 'office')
+            ->select('id','event_id', 'control_no', 'office')
             ->orderByDesc('event_id') // stable ordering, palitan kung iba ang gusto mong sort
             ->paginate($perPage);
 

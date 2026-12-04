@@ -13,6 +13,7 @@ use App\Http\Controllers\Erms\Form\EmployeeLearnerProgressFormController;
 use App\Http\Controllers\Erms\Form\EmployeeLearningApplicationMonitoringFormController;
 use App\Http\Controllers\Erms\Form\EmployeeLearningApplicationPlanFormController;
 use App\Http\Controllers\Erms\Form\EmployeeLearningImplementationFormController;
+use App\Http\Controllers\Erms\Form\EmployeeNonAttendanceController;
 use App\Http\Controllers\Erms\Form\EmployeeTrainingEvaluationController;
 use App\Http\Controllers\Event\AssessmentController;
 use App\Http\Controllers\Event\EventController;
@@ -37,20 +38,21 @@ use App\Http\Controllers\Mobile\QR\ScanController;
 use App\Http\Controllers\NotificationController;
 use App\Http\Controllers\Office\BpmController;
 use App\Http\Controllers\Office\DashboardController as OfficeDashboardController;
+
 use App\Http\Controllers\Office\EmployeeController;
 
 use App\Http\Controllers\Office\EventController as OfficeEventController;
-
 use App\Http\Controllers\Office\NominationFormController;
+
 use App\Http\Controllers\Office\OfficeController;
 
 use App\Http\Controllers\Print\FormPdfController;
-
 use App\Http\Controllers\ReportController;;
 use App\Http\Controllers\User\PermissionController;
 use App\Http\Controllers\User\RoleController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
+
 
 
 
@@ -84,7 +86,7 @@ Route::prefix('certification')->group(function () {
 
 Route::prefix('arms')->group(function () {
     Route::get('/event/employee/{eventScheduleId}', [EmployeeScheduleController::class, 'employeeScheduleEvent']); // list of employee for 
-    Route::get('/event/employee/{eventScheduleId}', [EmployeeScheduleController::class, 'employeeScheduleEvent']); // list of employee for 
+    // Route::get('/event/employee/{eventScheduleId}', [EmployeeScheduleController::class, 'employeeScheduleEvent']); // list of employee for 
 });
 
 
@@ -197,15 +199,20 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/form-submissions/{submissionId}/pdf/learning-application-monitoring', [FormPdfController::class, 'learningApplicationMonitoring'])->withoutMiddleware(['auth:sanctum']);
             Route::get('/form-submissions/{submissionId}/pdf/resource-speaker-evaluation', [FormPdfController::class, 'resourceSpeakerEvaluation'])->withoutMiddleware(['auth:sanctum']);
             Route::get('/form-submissions/{submissionId}/pdf/evaluation-instrument', [FormPdfController::class, 'evaluationInstrument'])->withoutMiddleware(['auth:sanctum']);
-        });
+
+            });
 
         Route::prefix('assessment')->group(function () {
 
             Route::get('/{assessmentId}', [AssessmentController::class, 'getAssessment'])->withoutMiddleware(['auth:sanctum']);
-
             Route::post('/{assessmentId}/submit', [ErmsAssessmentController::class, 'submitAssessmentAnswer'])->withoutMiddleware(['auth:sanctum']);
-
             Route::get('{assessmentId}/result', [ErmsAssessmentController::class, 'myResult'])->withoutMiddleware(['auth:sanctum']);
+        });
+
+         Route::prefix('incomplete-attendance')->group(function () {
+            Route::get('/generate/{nominatedEmployeeId}', [EmployeeNonAttendanceController::class, 'generateNonAttendance'])->withoutMiddleware(['auth:sanctum']);
+            Route::post('/upload/justification', [EmployeeNonAttendanceController::class, 'uploadNonAttendance'])->withoutMiddleware(['auth:sanctum']);
+            Route::get('/view/justification/{employeeNonAttendanceId}', [EmployeeNonAttendanceController::class, 'viewImageNonAttendance'])->withoutMiddleware(['auth:sanctum']);
         });
     });
 
@@ -410,7 +417,10 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
 
             Route::prefix('attendance')->group(function () {
                 // Route::get('/{nominatedEmployeeId}', [EmployeeAttendanceController::class, 'show']);
-                Route::get('/data/{nominatedEmployeeId}', [EmployeeAttendanceController::class, 'show']);
+                Route::get('/data/{nominatedEmployeeId}', [EmployeeAttendanceController::class, 'show'])->withoutMiddleware([
+                'auth:sanctum',
+                'role:hr_admin'
+            ]);
                 // Route::post('/present', [EmployeeAttendanceController::class, 'store']);
             });
 

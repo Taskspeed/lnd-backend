@@ -25,7 +25,7 @@ class PDFController extends Controller
         $data = $this->pdfService->attendance($eventId, $eventSchduleId, $scheduleDateTimeId);
 
         $pdf = Pdf::loadView('forms.attendance-sheet', $data)
-            ->setPaper('a4', 'landscape');
+            ->setPaper('a4', 'portrait');
 
         return $pdf->stream('attendance-sheet.pdf');
     }

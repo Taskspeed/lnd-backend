@@ -56,7 +56,7 @@ class AppServiceProvider extends ServiceProvider
 
             $event->output->writeln("<error>Wag gamitin ang command na ito pwede ma apektohan ang ibang database naka connect sa LND project '{$event->command}' ang database '{$dbName}' ({$connection}).</error>");
 
-            $question = (new Question('Password: '))
+            $question = (new Question('Password:'))
                 ->setHidden(true)
                 ->setHiddenFallback(true);
 

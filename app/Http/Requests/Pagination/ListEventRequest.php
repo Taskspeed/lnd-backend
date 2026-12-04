@@ -29,6 +29,8 @@ class ListEventRequest extends FormRequest
             'status.*' => ['string', Rule::in(['up-coming', 'ongoing', 'complete'])],
             'per_page' => ['nullable', 'integer', 'min:1', 'max:100'],
             'page'     => ['nullable', 'integer', 'min:1'],
+            'year'     => ['nullable', 'integer', 'min:2000', 'max:2100'],
+            'month'    => ['nullable', 'integer', 'between:1,12'],
         ];
     }
 }

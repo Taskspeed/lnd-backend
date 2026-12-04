@@ -20,8 +20,7 @@ class EmployeeAttendanceSeeder extends Seeder
         // kung meron kang existing employee list na gusto mong gamitin.
         $employees = [
             ['control_no' => '022485', 'name' => 'Cliford Millan'],
-            // ['control_no' => '022486', 'name' => 'Maria Santos'],
-            // ['control_no' => '022487', 'name' => 'Pedro Reyes'],
+      
         ];
  
         // Mga petsang gusto mong i-seed — dagdagan/palitan mo ayon sa kailangan mo

@@ -80,5 +80,11 @@ Route::get('/nomination', function () {
 });
 
 
+Route::get('/assessment/p', function () {
+    return view('forms.nomination');
+});
+
+
+
 
 require __DIR__ . '/auth.php';

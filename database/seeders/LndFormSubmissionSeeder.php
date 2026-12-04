@@ -17,6 +17,7 @@ use App\Models\Forms\LAP\ResourcesUtilized;
 use App\Models\Forms\LAP\SupervisoryCompetencie;
 use App\Models\Forms\LAP\TargetDateCompletion;
 use App\Models\Forms\LAP\TechnicalCompetencie;
+use App\Models\Forms\LES\EvaluationInstrument;
 use App\Models\Forms\LIR\CoreImplementation;
 use App\Models\Forms\LIR\LeadershipImplementation;
 use App\Models\Forms\LIR\LearningImplementationForm;
@@ -25,6 +26,7 @@ use App\Models\Forms\LPR\CoreProgress;
 use App\Models\Forms\LPR\LeadershipProgress;
 use App\Models\Forms\LPR\LearnerProgressForm;
 use App\Models\Forms\LPR\TechnicalProgress;
+use App\Models\Forms\RSE\TrainingEvaluationSpeakers;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
@@ -48,31 +50,6 @@ class LndFormSubmissionSeeder extends Seeder
     {
         DB::transaction(function () {
 
-            // -----------------------------------------------------
-            // 1. Create an Event and attach all 4 forms to it
-            // -----------------------------------------------------
-            // $event = Event::create([
-            //     'title_name' => 'Seeded LND Event for Form Testing',
-            //     // 👇 add other required columns on your events table here
-            // ]);
-
-            // // ⚠️ ASSUMPTION: Event has a many-to-many "form" relationship
-            // // via a pivot table (e.g. event_form) with a "form_name" column.
-            // // Adjust this block to match your actual relationship method.
-            // foreach ($this->formNames as $formName) {
-            //     $event->form()->create([
-            //         'form_name' => $formName,
-            //     ]);
-            // }
-
-            // // -----------------------------------------------------
-            // // 2. Create an EventSchedule with status Approved
-            // // -----------------------------------------------------
-            // $eventSchedule = EventSchedule::create([
-            //     'event_id' => $event->id,
-            //     'status' => 'Approved', // required so create() passes the status check
-            //     // 👇 add other required columns (venue_name, hours, fee, etc.)
-            // ]);
 
             $controlNo = '022485'; // sample employee control no.
 
@@ -131,6 +108,7 @@ class LndFormSubmissionSeeder extends Seeder
                 'records_management' => true,
                 'partnering_networking' => false,
                 'process_management' => true,
+                'attention_details' => false,
             ]);
 
             // -----------------------------------------------------
@@ -163,14 +141,14 @@ class LndFormSubmissionSeeder extends Seeder
             ]);
 
             CoreMonitoring::create([
-    'learning_application_monitoring_form_id' => $monitoringForm->id, // 👈 fixed
+                'learning_application_monitoring_form_id' => $monitoringForm->id, // 👈 fixed
                 'delivering_service_excellence' => true,
                 'exemplifying_integrity' => true,
                 'interpersonal_skills' => true,
             ]);
 
             LeadershipMonitoring::create([
-    'learning_application_monitoring_form_id' => $monitoringForm->id, // 👈 fixed
+                'learning_application_monitoring_form_id' => $monitoringForm->id, // 👈 fixed
                 'managing_performance_coaching_results' => false,
                 'building_collaborative_inclusive_working_relationships' => true,
                 'thinking_strategically_creatively' => true,
@@ -178,7 +156,7 @@ class LndFormSubmissionSeeder extends Seeder
             ]);
 
             TechnicalMonitoring::create([
-    'learning_application_monitoring_form_id' => $monitoringForm->id, // 👈 fixed
+                'learning_application_monitoring_form_id' => $monitoringForm->id, // 👈 fixed
                 'planning_organizing' => true,
                 'monitoring_evaluation' => true,
                 'records_management' => true,
@@ -268,6 +246,8 @@ class LndFormSubmissionSeeder extends Seeder
                 'office_department' => true,
                 'city_government_organization' => false,
                 'clients_stakeholders_general_public' => false,
+                'supervisors_managers' => false,
+
             ]);
 
             ResourcesUtilized::create([
@@ -338,6 +318,94 @@ class LndFormSubmissionSeeder extends Seeder
                 'partnering_networking' => false,
                 'process_management' => false,
             ]);
+                        // -----------------------------------------------------
+            // 7. Level 1 Evaluation Instrument
+            // -----------------------------------------------------
+            $evaluation = EvaluationInstrument::create([
+                'event'                => 'DIGITAL MOTION GRAPHICS DESIGN TRAINING/SEMINAR',
+                'date'                 => '2026-10-07',
+                'venue'                => 'TAGUM CITY HALL AVR 5',
+                'name_of_participant'  => 'Cliford M. Millan',
+                'employee_form_submission_id' => $formSubmit2->id,
+                'comments_suggestions' => 'Very informative. Sana mas mahaba ang hands-on session.',
+                 'control_no' => $controlNo,
+            ]);
+
+            $agreementRows = [
+                // question => [strongly_agree, agree, disagree, strongly_disagree]
+                'facilitator' => [
+                    'The facilitator was knowledgeable about the subject.'  => [true, false, false, false],
+                    'The facilitator communicated ideas clearly.'           => [false, true, false, false],
+                    'The facilitator encouraged participation.'             => [true, false, false, false],
+                ],
+                'topic' => [
+                    'The topic was relevant to my work.'                    => [true, false, false, false],
+                    'The topic was well organized.'                         => [false, true, false, false],
+                    'The materials provided were useful.'                   => [false, true, false, false],
+                ],
+                'venue' => [
+                    'The venue was conducive to learning.'                  => [false, true, false, false],
+                    'The facilities and equipment were adequate.'           => [false, true, false, false],
+                ],
+            ];
+
+            foreach ($agreementRows as $relation => $questions) {
+                foreach ($questions as $question => [$sa, $a, $d, $sd]) {
+                    // facilitator(), topic(), venue() — same relations used in the service
+                    $evaluation->{$relation}()->create([
+                        'evaluation_instrument_id' => $evaluation->id,
+                        'question'                 => $question,
+                        'strongly_agree'           => $sa,
+                        'agree'                    => $a,
+                        'disagree'                 => $d,
+                        'strongly_disagree'        => $sd,
+                    ]);
+                }
+            }
+
+            $evaluation->feedback()->create([
+                'evaluation_instrument_id' => $evaluation->id,
+                'excellent'                => false,
+                'high_average'             => true,
+                'good'                     => false,
+                'fair'                     => false,
+                'poor'                     => false,
+                'highly_recommended'       => true,
+                'not_a_priority'           => false,
+            ]);
+
+            // -----------------------------------------------------
+            // 8. Resource Speaker Evaluation (Training Evaluation)
+            // -----------------------------------------------------
+            // event_speaker_id must exist in event_speakers (FK / exists rule)
+          
+
+           
+       
+                $trainingEvaluation = TrainingEvaluationSpeakers::create([
+                    'event'                     => 'DIGITAL MOTION GRAPHICS DESIGN TRAINING/SEMINAR',
+                    'date'                      => '2026-10-07',
+                    'venue'                     => 'TAGUM CITY HALL AVR 5',
+                    'learning_service_provider' => 'HRDD',
+                 'control_no' => $controlNo,
+                            'employee_form_submission_id' => $formSubmit2->id,
+                ]);
+
+          
+                    $trainingEvaluation->speakerEvaluation()->create([
+                        'training_evaluation_speaker_id' => $trainingEvaluation->id,
+                    
+                        'mastery_of_subject'             => 5,
+                        'ability_to_involve'             => 4,
+                        'session_interest'               => 4,
+                        'handling_questions'             => 5,
+                        'voice_projection'               => 4,
+                        'communication'                  => 5,
+                        'practical_relevance'            => 5,
+                        'comments'                       => 'Clear and engaging discussion.',
+                    ]);
+                
+            
         });
 
         $this->command->info('LND form submissions seeded successfully.');

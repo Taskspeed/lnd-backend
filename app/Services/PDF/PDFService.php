@@ -74,10 +74,10 @@ class PDFService
             'training_title'    => $event->title_name,
             'training_activity' => $schedule?->type_name,
             'training_venue'    => $schedule?->venue_name,
-            'morning_in'        => $dateTime?->morning_in,
-            'morning_out'       => $dateTime?->morning_out,
-            'afternoon_in'      => $dateTime?->afternoon_in,
-            'afternoon_out'     => $dateTime?->afternoon_out,
+            'time_in_from'        => $dateTime?->time_in_from,
+            'time_in_to'       => $dateTime?->time_in_to,
+            'time_out_from'      => $dateTime?->time_out_from,
+            'time_out_to'     => $dateTime?->time_out_to,
             'training_date'     => $dateTime
                 ? \Carbon\Carbon::parse($dateTime->getRawOriginal('schedule_date'))->format('F d, Y')
                 : '',

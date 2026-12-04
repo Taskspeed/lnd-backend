@@ -14,9 +14,13 @@ class NotificationController extends Controller
      */
     use ApiResponseTrait;
 
-    public function index()
+    public function index(Request $request)
     {
-        $notifications = Auth::user()->notifications()->get();
+        $notifications = Auth::user()
+            ->notifications()      // pinakabago muna ang order
+            ->paginate(10)         // fixed 10 kada page, hindi na mababago ng client
+            ->withQueryString();
+
         return $this->successMessage($notifications, 'Success', 200);
     }
 
@@ -26,25 +30,49 @@ class NotificationController extends Controller
         return $this->successMessage(null, 'Marked as read', 200);
     }
 
-
-    public function ermsNotification(string $controlNo)
+    // OPTIONAL: para sa unread badge, hindi kailangang i-load ang lahat
+    public function unreadCount()
     {
-        $notifications = DatabaseNotification::query()
-            ->where('notifiable_id', $controlNo)
-            ->latest()
-            ->get();
-
-        return $this->successMessage($notifications, 'Success', 200);
+        return $this->successMessage(
+            ['unread_count' => Auth::user()->unreadNotifications()->count()],
+            'Success',
+            200
+        );
     }
 
-    public function ermsMarkAsRead(Request $request, string $id)
-    {
-     
-        DatabaseNotification::query()
-            ->where('id', $id)
-            ->first()
-            ?->markAsRead();
-            
-        return $this->successMessage(null, 'Marked as read', 200);
-    }
+  public function ermsNotification(string $controlNo)
+{
+    $notifications = DatabaseNotification::query()
+        ->where('notifiable_id', $controlNo)
+        ->latest()
+        ->paginate(10)          // fixed 10 kada page
+        ->withQueryString();
+
+    return $this->successMessage($notifications, 'Success', 200);
+}
+
+public function ermsMarkAsRead(string $controlNo, string $id)
+{
+    DatabaseNotification::query()
+        ->where('notifiable_id', $controlNo)   // para sa may-ari lang
+        ->where('id', $id)
+        ->first()
+        ?->markAsRead();
+
+    return $this->successMessage(null, 'Marked as read', 200);
+}
+
+public function ermsUnreadCount(string $controlNo)
+{
+    return $this->successMessage(
+        [
+            'unread_count' => DatabaseNotification::query()
+                ->where('notifiable_id', $controlNo)
+                ->whereNull('read_at')
+                ->count(),
+        ],
+        'Success',
+        200
+    );
+}
 }

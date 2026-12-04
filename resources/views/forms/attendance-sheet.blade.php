@@ -5,13 +5,17 @@ $officeName = $officeName ?? 'City Human Resource Management Office';
 $title = $training_title ?? '';
 $activity = $training_activity ?? '';
 $date = $training_date ?? '';
+$venue = $training_venue ?? '';
 
-$venue = $training_venue ?? ''; // optional (hindi pa pinapasa ng controller)
+$time_in_from = $time_in_from ?? '';
+$time_in_to = $time_in_to ?? '';
+$time_out_from = $time_out_from ?? '';
+$time_out_to = $time_out_to ?? '';
 
-$morning_in = $morning_in ?? '';
-$morning_out = $morning_out ?? '';
-$afternoon_in = $afternoon_in ?? '';
-$afternoon_out = $afternoon_out ?? '';
+// Time: simula ng time-in hanggang dulo ng time-out (hal. 9:00 AM - 5:00 PM)
+$timeStart = $time_in_from;
+$timeEnd = $time_out_to ?: $time_out_from;
+$timeText = trim($timeStart . ($timeStart && $timeEnd ? ' - ' : '') . $timeEnd);
 
 $rows = collect($participants ?? [])->values();
 $minRows = 30;
@@ -89,23 +93,26 @@ $logo = file_exists($logoPath)
       text-transform: uppercase;
     }
 
-    .letterhead .office {
-      position: absolute;
-      left: 207px;
-      top: 82px;
-      width: 850px;
-      height: 29px;
-      padding-left: 13px;
-      background: #0e7a12;
-      color: #fff;
-      font-size: 16px;
-      font-weight: bold;
-      line-height: 29px;
-      text-transform: uppercase;
-      white-space: nowrap;
-    }
+/* ===== Letterhead (portrait: ~730px usable width) ===== */
+.letterhead .office {
+  position: absolute;
+  left: 207px;
+  top: 82px;
+  width: 523px;          /* dating 850px (landscape) */
+  height: 29px;
+  padding-left: 13px;
+  background: #0e7a12;
+  color: #fff;
+  font-size: 15px;       /* dating 16px, para kasya ang mahahabang pangalan ng office */
+  font-weight: bold;
+  line-height: 29px;
+  text-transform: uppercase;
+  white-space: nowrap;
+  overflow: hidden;      /* para hindi tumagas kung mahaba ang office name */
+  box-sizing: border-box;
+}
 
-    /* ===== Title / meta ===== */
+    /* ===== Title ===== */
     .title {
       text-align: center;
       font-size: 20px;
@@ -113,28 +120,45 @@ $logo = file_exists($logoPath)
       margin: 6px 0 12px;
     }
 
-    .meta {
-      font-size: 12px;
-      line-height: 1.4;
-      margin: 0 0 8px 0;
+    /* ===== Meta (Activity / Date / Time / Venue) ===== */
+    table.meta {
+      border-collapse: collapse;
+      margin: 0 0 10px 4px;
+      font-size: 13px;
     }
 
-    .meta b {
-      font-size: 13px;
+    table.meta td {
+      padding: 1px 0;
+      vertical-align: top;
+      line-height: 1.35;
+    }
+
+    table.meta td.label {
+      width: 70px;
+      font-weight: bold;
+    }
+
+    table.meta td.colon {
+      width: 12px;
+      font-weight: bold;
+    }
+
+    table.meta td.value {
+      text-decoration: underline;
     }
 
     /* ===== Table ===== */
     table.attendance {
       width: 100%;
       border-collapse: collapse;
-      font-size: 10px;
+      font-size: 11px;
     }
 
+    /* ulitin ang header sa bawat page */
     table.attendance thead {
       display: table-header-group;
     }
 
-    /* ulitin ang header sa bawat page */
     table.attendance tr {
       page-break-inside: avoid;
     }
@@ -142,7 +166,7 @@ $logo = file_exists($logoPath)
     table.attendance th,
     table.attendance td {
       border: 1px solid #000;
-      padding: 3px 5px;
+      padding: 4px 6px;
     }
 
     table.attendance thead th {
@@ -151,33 +175,20 @@ $logo = file_exists($logoPath)
       font-size: 11px;
       font-weight: bold;
       text-transform: uppercase;
+      height: 28px;
     }
 
-    table.attendance th.consent-text {
-      font-size: 7px;
-      text-align: left;
-      text-transform: none;
-      line-height: 1.15;
-      padding: 4px 5px;
-    }
-
-    table.attendance th.yn {
-      font-size: 10px;
-      height: 20px;
-    }
-
-    table.attendance tbody td {
-      height: 26px;
-      vertical-align: middle;
-    }
+table.attendance tbody td {
+  height: 26px;   /* dating 30px */
+  vertical-align: middle;
+}
 
     table.attendance td.center {
       text-align: center;
     }
 
-    table.attendance td.check {
-      text-align: center;
-      font-family: 'DejaVu Sans', sans-serif;
+    table.attendance td.designation {
+      line-height: 1.25;
     }
   </style>
 </head>
@@ -205,48 +216,48 @@ $logo = file_exists($logoPath)
 
   <div class="title">ATTENDANCE SHEET</div>
 
-  <div class="meta">
-    <div><b>ACTIVITY/ PROGRAM:</b> {{ $activity }} | {{ $title }}</div>
-    <div><b>DATE/TIME/VENUE OF ACTIVITY:</b> {{ $date }} | Morning: {{ $morning_in }} - {{ $morning_out }} | Afternoon: {{ $afternoon_in }} - {{ $afternoon_out }} | {{ $venue }}</div>
-  </div>
+  <table class="meta">
+    <tr>
+      <td class="label">Activity</td>
+      <td class="colon">:</td>
+      <td class="value">{{ $activity }}{{ $activity && $title ? ' | ' : '' }}{{ $title }}</td>
+    </tr>
+    <tr>
+      <td class="label">Date</td>
+      <td class="colon">:</td>
+      <td class="value">{{ $date }}</td>
+    </tr>
+    <tr>
+      <td class="label">Time</td>
+      <td class="colon">:</td>
+      <td class="value">{{ $timeText }}</td>
+    </tr>
+    <tr>
+      <td class="label">Venue</td>
+      <td class="colon">:</td>
+      <td class="value">{{ $venue }}</td>
+    </tr>
+  </table>
 
   <table class="attendance">
     <thead>
       <tr>
-        <th rowspan="2" style="width:4%">No.</th>
-        <th rowspan="2" style="width:20%">Name</th>
-        <th rowspan="2" style="width:15%">Designation</th>
-        <th rowspan="2" style="width:9%">Employment Status</th>
-        <th rowspan="2" style="width:4%">Age</th>
-        <th rowspan="2" style="width:5%">Sex (M/F)</th>
-        <th rowspan="2" style="width:10%">Office</th>
-        <th colspan="2" class="consent-text" style="width:20%">
-          <b>I hereby give my consent to LGU-Tagum City and City Human Resource Management Office to collect, use and process my personal information.<br>
-            I understand that my consent does not preclude the existence of other criteria for lawful processing of personal data, and does not waive any of my rights under the Data Privacy Act of 2012 and other applicable laws.</b>
-        </th>
-        <th rowspan="2" style="width:13%">Signature</th>
-      </tr>
-      <tr>
-        <th class="yn" style="width:10%">YES</th>
-        <th class="yn" style="width:10%">NO</th>
+        <th style="width:4%">&nbsp;</th>
+        <th style="width:30%">Name</th>
+        <th style="width:36%">Position/Designation</th>
+        <th style="width:30%">Signature</th>
       </tr>
     </thead>
     <tbody>
       @for ($i = 0; $i < $totalRows; $i++)
-        @php $p=$rows->get($i); @endphp
+        @php $p = $rows->get($i); @endphp
         <tr>
           <td class="center">{{ $i + 1 }}</td>
-          <td>{{ $p->full_name   ?? '' }}</td>
-          <td>{{ $p->designation ?? '' }}</td>
-          <td>{{ $p->status      ?? '' }}</td>
-          <td class="center">{{ $p->age ?? '' }}</td>
-          <td class="center">{{ $p->sex ?? '' }}</td>
-          <td>{{ $p->office_abbr ?? $p->office ?? '' }}</td>
-          <td class="check"></td>
-          <td class="check"></td>
+          <td>{{ $p->full_name ?? '' }}</td>
+          <td class="designation">{!! nl2br(e($p->designation ?? '')) !!}</td>
           <td></td>
         </tr>
-        @endfor
+      @endfor
     </tbody>
   </table>
 

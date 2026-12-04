@@ -37,9 +37,12 @@ class AttendanceSummaryService
     public function summary(NominatedEmployee $employee): Collection
     {
         // LND schedule (expected times)
-        $schedules = EventScheduleDateTime::where('event_schedule_id', $employee->event_schedule_id)
-            ->orderBy('schedule_date')
-            ->get();
+       $schedules = EventScheduleDateTime::with([
+        'nonAttendanceSubmission' => fn ($q) => $q->where('nominated_employee_id', $employee->id),
+    ])
+    ->where('event_schedule_id', $employee->event_schedule_id)
+    ->orderBy('schedule_date')
+    ->get();
 
         // ARMS events (2 rows per date: morning at afternoon)
         $arEvents = Tblevent::where('event_schedule_id', $employee->event_schedule_id)->get();
@@ -105,13 +108,18 @@ class AttendanceSummaryService
                 $actualTimeOut
             );
 
-            $status = match (true) {
-                $hasMorning && $hasAfternoon => 'present',
-                $hasMorning || $hasAfternoon => 'partial',
-                default                      => 'absent',
-            };
+                    $hasTimeIn  = $actualTimeIn !== null;
+                $hasTimeOut = $actualTimeOut !== null;
+
+                $status = match (true) {
+                    $hasTimeIn && $hasTimeOut => 'present',
+                    $hasTimeIn || $hasTimeOut => 'partial',
+                    default                   => 'absent',
+                };
             $nonAttendee = $isPastDay && !$hasMorning && !$hasAfternoon;
+            $submission = $schedule->nonAttendanceSubmission;
             return [
+                'schedule_date_time_id' =>  $schedule->id,
                 'schedule_date' => Carbon::parse($scheduleDate)->format('F d, Y'),
                 'status'        => $status,
                 'scheduled'     => [
@@ -135,6 +143,13 @@ class AttendanceSummaryService
 
                 'is_early_out'      => $isEarlyOut,
                 'early_out_text'    => $this->formatMinutes($earlyOutMinutes)[1],
+
+
+                'non_attendance_submission' => $submission ? [
+                    'employeeNonAttendanceId'           => $submission->id,
+                    'is_submitted' => (bool) $submission->is_submitted,
+                    'has_image'    => !empty($submission->image),
+                ] : null,
             ];
         });
     }
