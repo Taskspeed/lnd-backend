@@ -7,6 +7,7 @@ use App\Models\Event\Event;
 use App\Models\Event\EventSchedule;
 use App\Models\Event\EventScheduleDateTime;
 use App\Models\LMS\LeaveApplication;
+use App\Models\RSP\vwActive;
 use App\Models\RSP\vwEmployee;
 use App\Models\RSP\xPersonal;
 use App\Models\User;
@@ -311,12 +312,17 @@ class EmployeeService
             [$sgFrom, $sgTo] = [$sgTo, $sgFrom];
         }
 
-        return vwEmployee::with(['xTraining' => function ($query) use ($trainingName) {
+        return vwActive::with(['xTraining' => function ($query) use ($trainingName) {
             $query->select('ControlNo', 'training', 'Dates', 'NumHours', 'Conductor', 'DateFrom', 'DateTo', 'Type')
                 ->where('training', $trainingName);
         }])
-            ->select('ControlNo', 'name', 'office', 'position', 'status', 'sg')
+            ->select('ControlNo', 'name4', 'Office','Divisions','Designation', 'Status', 'Grades')
             ->where('office', $user->office)
+            ->where('Divisions', $user->division)
+            ->when(
+                filled($user->division),
+                fn($q) => $q->where('Divisions', $user->division)
+            )
             ->when(
                 $sgFrom !== null && $sgTo !== null,
                 fn($q) => $q->whereBetween('sg', [$sgFrom, $sgTo])
@@ -328,6 +334,7 @@ class EmployeeService
                 return $emp;
             });
     }
+
     public function editReason(array $validated, int $nominatedEmployeeId)
     {
 

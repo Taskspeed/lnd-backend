@@ -445,13 +445,14 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
     Route::prefix('user')->group(function () {
         Route::get('/index', [UserController::class, 'index']);
         Route::post('/register', [AuthController::class, 'register']);
+         Route::get('/structure', [AuthController::class, 'officeStructure']);
         Route::put('/update/{userId}', [AuthController::class, 'update']);
         Route::delete('/delete/{userId}', [UserController::class, 'destroy']);
     });
 
     Route::prefix('office')->group(function () {
         Route::get('/index', [OfficeController::class, 'index']);
-        Route::get('/employee/{office}', [OfficeController::class, 'employee']);
+        Route::get('/employee-list', [OfficeController::class, 'employee']);
     });
 
     Route::prefix('report')->group(function () {

@@ -122,4 +122,16 @@ class AuthController extends Controller
 
             return $this->successMessage($data, 'User profile successfully.', 200);
         }
+
+   
+    public function officeStructure(Request $request)
+    {
+
+        $officeName  = $request->input('office_name');
+
+        $officeStructure = $this->authService->structure($officeName);
+
+        return response()->json([$officeStructure]);
+    }
+
 }

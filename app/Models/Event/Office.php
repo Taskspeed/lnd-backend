@@ -1,15 +1,20 @@
 <?php
 
-namespace App\Models\RSP;
+namespace App\Models\Event;
 
 use Illuminate\Database\Eloquent\Model;
 
 class Office extends Model
 {
     //
-    protected $connection = 'second_db';
+
     protected $table = 'offices';
-    
+
+
+    protected $fillable = [
+        'office_name'
+    ];
+     
     protected $appends = ['officeId'];
     protected $hidden = ['id'];
 

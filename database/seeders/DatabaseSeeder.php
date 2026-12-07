@@ -7,6 +7,7 @@ use Database\Seeders\Auth\AccountSeeder;
 use Database\Seeders\Event\CategorySeeder;
 use Database\Seeders\Event\FormSeeder;
 use Database\Seeders\Event\ModeSeeder;
+use Database\Seeders\Event\OfficeSeeder;
 use Database\Seeders\Event\TitleSeeder;
 use Database\Seeders\Event\TypeSeeder;
 use Database\Seeders\Event\VenueSeeder;
@@ -36,7 +37,8 @@ class DatabaseSeeder extends Seeder
             TypeSeeder::class,
             ModeSeeder::class,
             CategorySeeder::class,
-            VenueSeeder::class
+            VenueSeeder::class,
+             OfficeSeeder::class
         ]);
     }
 }

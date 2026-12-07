@@ -2,10 +2,9 @@
 
 namespace App\Services\Auth;
 
+use App\Models\Event\OfficeUnit;
+use App\Models\RSP\vwplantillastructure;
 use App\Models\User;
-use Illuminate\Auth\Events\Authenticated;
-use Illuminate\Auth\Middleware\Authenticate;
-use Illuminate\Contracts\Auth\Authenticatable;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\ValidationException;
@@ -16,14 +15,21 @@ class AuthService
     public function register(array $validated)
     {
         return DB::transaction(function () use ($validated) {
+
+            $officeUnit = OfficeUnit::where('office_name', $validated['office'])->first();
+
             $user = User::create([
                 'name'       => $validated['name'],
-                'office'     => $validated['office'],
+
                 'username'   => $validated['username'],
                 'control_no' => $validated['control_no'],
                 'isActive' => true,
                 'password'   => Hash::make($validated['password']),
+                'office'     => $officeUnit->main_office,
+                'division' => $officeUnit->division ?? null,
+                'sub_office' => $officeUnit->sub_office ?? null,
             ]);
+
 
             // assign role (isa lang usually, pero pwede array kung multiple)
             if (!empty($validated['role'])) {
@@ -45,20 +51,18 @@ class AuthService
     {
         $user = User::where('username', $validated['username'])->first();
 
-    
 
-  
         if (!$user || !Hash::check($validated['password'], $user->password)) {
             throw ValidationException::withMessages([
                 'email' => ['The provided credentials are incorrect.'],
             ]);
         }
-          // 2. Saka i-check kung active
-            if (!$user->isActive) {
-                throw ValidationException::withMessages([
-                    'username' => ['Your account is inactive. Please contact the administrator.'],
-                ]);
-            }
+        // 2. Saka i-check kung active
+        if (!$user->isActive) {
+            throw ValidationException::withMessages([
+                'username' => ['Your account is inactive. Please contact the administrator.'],
+            ]);
+        }
 
 
         // $user->tokens()->delete();
@@ -86,6 +90,7 @@ class AuthService
                 'name'       => $validated['name'],
                 'username'   => $validated['username'],
                 'office'     => $validated['office'],
+                'division'     => $validated['division'],
                 'control_no' => $validated['control_no'],
                 'isActive' => $validated['isActive'] ?? null,
             ];
@@ -120,5 +125,147 @@ class AuthService
         $user->update($data);
 
         return $user->only(['id', 'username']); // huwag ibalik ang buong model
+    }
+
+    public function structure(string $officeName)
+    {
+
+        if (!$officeName) {
+            return response()->json(['']);
+        }
+
+        // BASE STRUCTURE
+        $officeData = [
+            'office' => $officeName,
+            'office2' => []
+        ];
+
+        // FETCH ALL RECORDS FOR THIS OFFICE
+        $allUnits = vwplantillastructure::where('office', $officeName)
+            ->orderBy('office2')
+            ->orderBy('group')
+            ->orderBy('division')
+            ->orderBy('section')
+            ->orderBy('unit')
+            ->get();
+
+        // ============================
+        // OFFICE2 LEVEL
+        // ============================
+        foreach ($allUnits->unique('office2') as $office2) {
+
+            $office2Name = $office2->office2;
+
+            $office2Units = $allUnits->where('office2', $office2Name);
+
+            $office2Data = [
+                'office2' => $office2Name,
+                'group' => []
+            ];
+
+            // ============================
+            // GROUP LEVEL
+            // ============================
+            foreach ($office2Units->unique('group') as $grp) {
+
+                $groupName = $grp->group;
+
+                $groupUnits = $office2Units->where('group', $groupName);
+
+                $groupData = [
+                    'group' => $groupName,
+                    'divisions' => [],
+                    'sections_without_division' => [],
+                    'units_without_division' => []
+                ];
+
+                // ============================
+                // DIVISIONS
+                // ============================
+                foreach ($groupUnits->whereNotNull('division')->unique('division') as $division) {
+
+                    $divisionName = $division->division;
+
+                    $divisionUnits = $groupUnits->where('division', $divisionName);
+
+                    $divisionData = [
+                        'division' => $divisionName,
+                        'sections' => [],
+                        'units_without_section' => []
+                    ];
+
+                    // ----- SECTIONS UNDER THIS DIVISION -----
+                    foreach ($divisionUnits->whereNotNull('section')->unique('section') as $sec) {
+
+                        $secName = $sec->section;
+
+                        $sectionUnits = $divisionUnits
+                            ->where('section', $secName)
+                            ->whereNotNull('unit')
+                            ->pluck('unit')
+                            ->unique()
+                            ->values()
+                            ->toArray();
+
+                        $divisionData['sections'][] = [
+                            'section' => $secName,
+                            'units'   => $sectionUnits
+                        ];
+                    }
+
+                    // ----- UNITS WITHOUT SECTION -----
+                    $divisionData['units_without_section'] = $divisionUnits
+                        ->whereNull('section')
+                        ->whereNotNull('unit')
+                        ->pluck('unit')
+                        ->unique()
+                        ->values()
+                        ->toArray();
+
+                    $groupData['divisions'][] = $divisionData;
+                }
+
+                // ============================
+                // SECTIONS WITHOUT DIVISION
+                // ============================
+                foreach ($groupUnits->whereNull('division')->whereNotNull('section')->unique('section') as $section) {
+
+                    $secName = $section->section;
+
+                    $sectionUnits = $groupUnits
+                        ->whereNull('division')
+                        ->where('section', $secName)
+                        ->whereNotNull('unit')
+                        ->pluck('unit')
+                        ->unique()
+                        ->values()
+                        ->toArray();
+
+                    $groupData['sections_without_division'][] = [
+                        'section' => $secName,
+                        'units'   => $sectionUnits
+                    ];
+                }
+
+                // ============================
+                // UNITS WITHOUT DIVISION & SECTION
+                // ============================
+                $groupData['units_without_division'] = $groupUnits
+                    ->whereNull('division')
+                    ->whereNull('section')
+                    ->whereNotNull('unit')
+                    ->pluck('unit')
+                    ->unique()
+                    ->values()
+                    ->toArray();
+
+                $office2Data['group'][] = $groupData;
+            }
+
+            $officeData['office2'][] = $office2Data;
+        }
+
+
+        return $officeData;
     }
 }

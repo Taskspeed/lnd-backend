@@ -3,7 +3,8 @@
 namespace App\Http\Controllers\Office;
 
 use App\Http\Controllers\Controller;
-use App\Models\RSP\Office;
+use App\Models\Event\Office;
+use App\Models\RSP\vwActive;
 use App\Models\RSP\vwEmployee;
 use App\Models\RSP\xPersonal;
 use App\Traits\ApiResponseTrait;
@@ -41,9 +42,10 @@ class OfficeController extends Controller
     {
         $user = Auth::user();
 
-        $employees = vwEmployee::select('ControlNo', 'name', 'office', 'position', 'status')
-            ->where('office', $user->office)
-            ->get();
+        $employees = vwActive::select('ControlNo', 'name4', 'Office', 'Designation', 'Status')
+                ->where('Office', $user->office)
+                ->when(filled($user->division), fn($q) => $q->where('Divisions', $user->division))
+                ->get();
 
         $personals = xPersonal::select('ControlNo', 'Sex', 'BirthDate')
             ->whereIn('ControlNo', $employees->pluck('ControlNo'))
@@ -55,11 +57,11 @@ class OfficeController extends Controller
 
             return [
                 'ControlNo'   => $emp->ControlNo,
-                'name'        => $emp->name,
-                'office'      => $emp->office,
-                'office_abbr' => $this->officeAbbr($emp->office),
-                'designation' => $emp->position,
-                'status'      => $emp->status,
+                'name'        => $emp->name4,
+                'office'      => $emp->Office,
+                'office_abbr' => $this->officeAbbr($emp->Office),
+                'designation' => $emp->Designation,
+                'status'      => $emp->Status,
                 'sex'         => $personal?->Sex,
                 'age'         => $personal?->BirthDate
                     ? Carbon::parse($personal->BirthDate)->age
@@ -70,19 +72,22 @@ class OfficeController extends Controller
         return $this->successMessage($data, 'success fetch', 200);
     }
 
-    public function employee(Request $request, string $office)
-    {
-        $request->validate([
-            'search'   => 'nullable|string|max:100',
-            'per_page' => 'nullable|integer|min:1|max:100',
-        ]);
+   public function employee(Request $request)
+{
+    $request->validate([
+        'office'   => 'required|string|max:255',
+        'search'   => 'nullable|string|max:100',
+        'division' => 'nullable|string|max:255',
+        'per_page' => 'nullable|integer|min:1|max:100',
+    ]);
 
-        $employee = vwEmployee::select('ControlNo', 'name', 'office', 'position','status')
-            ->where('office', $office)
-            ->when($request->filled('search'), fn($q) => $q->where('name', 'like', '%' . trim($request->search) . '%'))
-            ->orderBy('name')
-            ->paginate($request->input('per_page', 10));
+    $employee = vwActive::select('ControlNo', 'name4', 'Office', 'Designation', 'Status', 'Divisions')
+        ->where('Office', $request->office)
+        ->when($request->filled('division'), fn($q) => $q->where('Divisions', $request->division))
+        ->when($request->filled('search'), fn($q) => $q->where('name4', 'like', '%' . trim($request->search) . '%'))
+        ->orderBy('name4')
+        ->paginate($request->input('per_page', 10));
 
-        return $this->successMessage($employee, 'success fetch', 200);
-    }
+    return $this->successMessage($employee, 'success fetch', 200);
+}
 }

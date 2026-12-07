@@ -27,7 +27,9 @@ class User extends Authenticatable
         'password',
         'office',
         'control_no',
-        'isActive'
+        'isActive',
+        'division',
+        'sub_office'
     ];
 
     /**
