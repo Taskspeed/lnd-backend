@@ -424,7 +424,7 @@ class EventService
                 foreach ($validated['DateTime'] ?? [] as $dateTime) {
 
                     // one row for morning, one row for afternoon (only if it has a value)
-                    foreach ([['morning_in', 'morning_out'], ['afternoon_in', 'afternoon_out']] as [$in, $out]) {
+                     foreach ([['time_in_from', 'time_in_to'], ['time_out_from', 'time_out_to']] as [$in, $out]) {
 
                         if (empty($dateTime[$in]) && empty($dateTime[$out])) {
                             continue;
@@ -440,7 +440,7 @@ class EventService
                                 'Event_to'     => $this->toTime24($dateTime[$out] ?? null),
                                 'Event_venue'  => $validated['venue_name'] ?? null,
                                 'is_lnd_event'  => true,
-                                'userid'       => 0,
+                                'userid'       => 46,
                                 'date_created' => now()->format('Y-m-d H:i:s'),
                                 'event_schedule_id' =>   $schedule->id,
                             ]);

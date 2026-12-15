@@ -229,7 +229,7 @@ class ScheduleService
                 $savedCount = 0;
 
                 foreach ($validated['DateTime'] ?? [] as $dateTime) {
-                    foreach ([['morning_in', 'morning_out'], ['afternoon_in', 'afternoon_out']] as [$in, $out]) {
+                         foreach ([['time_in_from', 'time_in_to'], ['time_out_from', 'time_out_to']] as [$in, $out]) {
 
                         if (empty($dateTime[$in]) && empty($dateTime[$out])) {
                             continue;
@@ -244,7 +244,7 @@ class ScheduleService
                                 'Event_from'   => $this->toTime24($dateTime[$in] ?? null),
                                 'Event_to'     => $this->toTime24($dateTime[$out] ?? null),
                                 'Event_venue'  => $validated['venue_name'] ?? null,
-                                'userid'       => 0,
+                                'userid'       => 46,
                                 'is_lnd_event'  => true,
                                 'date_created' => now()->format('Y-m-d H:i:s'),
                                 'event_schedule_id' =>   $schedule->id,
@@ -491,86 +491,95 @@ class ScheduleService
 
         return $schedule;
     }
+    
+    // sa taas ng class
+    private const ARMS_USER_ID = 46;
+    private function syncArms(EventSchedule $schedule, Event $event, array $validated): void
+    {
+        Tblevent::query()->getConnection()->transaction(function () use ($schedule, $event, $validated) {
 
-   private function syncArms(EventSchedule $schedule, Event $event, array $validated): void
-{
-    Tblevent::query()->getConnection()->transaction(function () use ($schedule, $event, $validated) {
+            // AM = morning, PM = afternoon (iisang basehan para sa desired at existing)
+            $slotOf = function ($from, $to) {
+                $time = $from ?: $to;
+                if (!$time) return 'morning';
+                return ((int) substr((string) $time, 0, 2)) < 12 ? 'morning' : 'afternoon';
+            };
 
-        // AM = morning, PM = afternoon (iisang basehan para sa desired at existing)
-        $slotOf = function ($from, $to) {
-            $time = $from ?: $to;
-            if (!$time) return 'morning';
-            return ((int) substr((string) $time, 0, 2)) < 12 ? 'morning' : 'afternoon';
-        };
+            // 1) GUSTONG rows, keyed by petsa + morning/afternoon
+            $desired = [];
 
-        // 1) GUSTONG rows, keyed by petsa + morning/afternoon
-        $desired = [];
+            if (!empty($validated['sync_to_arms'])) {
+                foreach ($validated['DateTime'] ?? [] as $dt) {
+                    $date = !empty($dt['schedule_date'])
+                        ? \Carbon\Carbon::parse($dt['schedule_date'])->format('Y-m-d')
+                        : null;
 
-        if (!empty($validated['sync_to_arms'])) {
-            foreach ($validated['DateTime'] ?? [] as $dt) {
-                $date = !empty($dt['schedule_date'])
-                    ? \Carbon\Carbon::parse($dt['schedule_date'])->format('Y-m-d')
-                    : null;
+                    foreach ([['time_in_from', 'time_in_to'], ['time_out_from', 'time_out_to']] as [$in, $out]) {
+                        if (empty($dt[$in]) && empty($dt[$out])) {
+                            continue;
+                        }
+                        $from = $this->toTime24($dt[$in] ?? null);
+                        $to   = $this->toTime24($dt[$out] ?? null);
 
-                foreach ([['time_in_from', 'time_in_to'], ['time_out_from', 'time_out_to']] as [$in, $out]) {
-                    if (empty($dt[$in]) && empty($dt[$out])) {
-                        continue;
+                        // Event_from / Event_to are NOT NULL in tblevents
+                        $from = $from ?: $to;
+                        $to   = $to   ?: $from;
+
+                        if (!$from) {
+                            continue; // nothing usable in this slot
+                        }
+                        $desired["{$date}|" . $slotOf($from, $to)] = [
+                            'Event_name'  => $event->title_name,
+                            'Event_date'  => $date,
+                            'Event_from'  => $from,
+                            'Event_to'    => $to,
+                            'Event_venue' => $validated['venue_name'] ?? null,
+                        ];
                     }
-
-                    $from = $this->toTime24($dt[$in] ?? null);
-                    $to   = $this->toTime24($dt[$out] ?? null);
-
-                    $desired["{$date}|" . $slotOf($from, $to)] = [
-                        'Event_name'  => $event->title_name,
-                        'Event_date'  => $date,
-                        'Event_from'  => $from,
-                        'Event_to'    => $to,
-                        'Event_venue' => $validated['venue_name'] ?? null,
-                    ];
                 }
             }
-        }
 
-        // 2) EXISTING rows
-        $existing = Tblevent::where('event_schedule_id', $schedule->id)->get();
-        $seen = [];
+            // 2) EXISTING rows
+            $existing = Tblevent::where('event_schedule_id', $schedule->id)->get();
+            $seen = [];
 
-        foreach ($existing as $row) {
-            $key = substr((string) $row->Event_date, 0, 10)
-                . '|' . $slotOf($row->Event_from, $row->Event_to);
+            foreach ($existing as $row) {
+                $key = substr((string) $row->Event_date, 0, 10)
+                    . '|' . $slotOf($row->Event_from, $row->Event_to);
 
-            // wala na sa bagong schedule (o duplicate) -> burahin
-            if (!isset($desired[$key]) || isset($seen[$key])) {
-                $row->delete();
-                continue;
+                // wala na sa bagong schedule (o duplicate) -> burahin
+                if (!isset($desired[$key]) || isset($seen[$key])) {
+                    $row->delete();
+                    continue;
+                }
+
+                $seen[$key] = true;
+
+
+                // nandiyan pa ang slot: i-update lang (pareho ang ID)
+                $row->Event_name  = $desired[$key]['Event_name'];
+                $row->Event_from  = $desired[$key]['Event_from'];
+                $row->Event_to    = $desired[$key]['Event_to'];
+                $row->Event_venue = $desired[$key]['Event_venue'];
+                $row->userid     = self::ARMS_USER_ID;   // <-- idagdag
+                if ($row->isDirty()) {
+                    $row->save();
+                }
             }
 
-            $seen[$key] = true;
+            // 3) Gumawa lang ng row para sa BAGONG petsa/slot na wala pa
+            foreach ($desired as $key => $attrs) {
+                if (isset($seen[$key])) {
+                    continue;
+                }
 
-            // nandiyan pa ang slot: i-update lang (pareho ang ID)
-            $row->Event_name  = $desired[$key]['Event_name'];
-            $row->Event_from  = $desired[$key]['Event_from'];
-            $row->Event_to    = $desired[$key]['Event_to'];
-            $row->Event_venue = $desired[$key]['Event_venue'];
-
-            if ($row->isDirty()) {
-                $row->save();
+                Tblevent::create($attrs + [
+                    'userid'            => 46,
+                    'is_lnd_event'      => true,
+                    'date_created'      => now()->format('Y-m-d H:i:s'),
+                    'event_schedule_id' => $schedule->id,
+                ]);
             }
-        }
-
-        // 3) Gumawa lang ng row para sa BAGONG petsa/slot na wala pa
-        foreach ($desired as $key => $attrs) {
-            if (isset($seen[$key])) {
-                continue;
-            }
-
-            Tblevent::create($attrs + [
-                'userid'            => 0,
-                'is_lnd_event'      => true,
-                'date_created'      => now()->format('Y-m-d H:i:s'),
-                'event_schedule_id' => $schedule->id,
-            ]);
-        }
-    });
-}
+        });
+    }
 }
