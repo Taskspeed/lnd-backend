@@ -5,6 +5,7 @@ namespace App\Services\Event\Library;
 use App\Models\Event\EventSpeaker;
 use App\Models\Event\Library\Speaker;
 use App\Traits\FormatsDateRanges;
+use Carbon\Carbon;
 use Illuminate\Http\UploadedFile;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
@@ -45,6 +46,12 @@ class SpeakerService
                     'email'          => $validated['email'] ?? null,
                     'contact_number' => $validated['contact_number'] ?? null,
                     'profile_photo'  => $photoPath,
+                    'tin'     => $validated['tin'],
+                    'religion'          => $validated['religion'] ?? null,
+                    'civil_status' => $validated['civil_status'] ?? null,
+                    'residential_address' => $validated['residential_address'] ?? null,
+
+
                 ]);
 
                 $speaker->employment()->create([
@@ -61,6 +68,25 @@ class SpeakerService
                     'biography'           => $validated['biography'] ?? null,
                     'years_of_experience' => $validated['years_of_experience'] ?? null,
                 ]);
+
+
+
+                $speaker->speakerEducation()->create([
+                    'primary'        => $validated['primary'] ?? null,
+                    'secondary'          => $validated['secondary'] ?? null,
+                    'trade_course' => $validated['trade_course'] ?? null,
+                    'college'    => $validated['college'] ?? null,
+                    'graduate_studies'          => $validated['graduate_studies'] ?? null,
+                ]);
+
+
+                $speaker->speakerProfessional()->create([
+                    'current_occupation'        => $validated['current_occupation'] ?? null,
+                    'organization'          => $validated['organization'] ?? null,
+                    'year_of_experience' => $validated['year_of_experience'] ?? null,
+
+                ]);
+
 
                 return $speaker->load(['employment', 'professionalInfo']);
             });
@@ -254,8 +280,8 @@ class SpeakerService
         $events = $search === ''
             ? $allEvents
             : $allEvents
-                ->filter(fn($e) => mb_stripos((string) $e['title_name'], $search) !== false)
-                ->values();
+            ->filter(fn($e) => mb_stripos((string) $e['title_name'], $search) !== false)
+            ->values();
 
         $paginator = new LengthAwarePaginator(
             $events->forPage($page, $perPage)->values(),
@@ -278,5 +304,62 @@ class SpeakerService
             ],
             'events' => $paginator,
         ];
+    }
+
+    public function speakerData(int $speakerId): array
+    {
+        $speaker = Speaker::with(['speakerEducation', 'speakerProfessional'])
+            ->findOrFail($speakerId);
+
+        $edu  = $speaker->speakerEducation;
+        $prof = $speaker->speakerProfessional;
+
+        $fullName = collect([
+            $speaker->first_name,
+            $speaker->middle_name,
+            $speaker->last_name,
+            $speaker->suffix,
+        ])->filter()->implode(' ');
+
+        return [
+            'full_name'      => $fullName,
+            'sex'            => $speaker->gender ? ucfirst($speaker->gender) : '',
+            'birth_date'     => $speaker->birth_date
+                ? Carbon::parse($speaker->birth_date)->format('F j, Y')
+                : '',
+            'civil_status'   => $speaker->civil_status,
+            'religion'       => $speaker->religion,
+            'address'        => $speaker->residential_address,
+            'contact_number' => $speaker->contact_number,
+            'email'          => $speaker->email,
+            'tin'            => $speaker->tin,
+            'photo'          => $this->photoDataUri($speaker->profile_photo),
+
+            'education' => [
+                'primary'          => $edu?->primary,
+                'secondary'        => $edu?->secondary,
+                'trade_course'     => $edu?->trade_course,
+                'college'          => $edu?->college,
+                'graduate_studies' => $edu?->graduate_studies,
+            ],
+
+            'professional' => [
+                'current_occupation' => $prof?->current_occupation,
+                'organization'       => $prof?->organization,
+                'year_of_experience' => $prof?->year_of_experience,
+            ],
+        ];
+    }
+
+    /** DomPDF is more reliable with an inline base64 image than a URL. */
+    private function photoDataUri(?string $path): ?string
+    {
+        if (!$path || !Storage::disk('public')->exists($path)) {
+            return null;
+        }
+
+        $disk = Storage::disk('public');
+
+        return 'data:' . $disk->mimeType($path) . ';base64,' . base64_encode($disk->get($path));
     }
 }

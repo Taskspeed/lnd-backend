@@ -29,7 +29,7 @@ class EmployeeService
         // 0. Kunin muna ang employee data para magamit ang pangalan sa error messages
         $controlNos = array_column($employees, 'control_no');
 
-        $employeeData = vwEmployee::whereIn('ControlNo', $controlNos)
+        $employeeData = vwActive::whereIn('ControlNo', $controlNos)
             ->get()
             ->keyBy('ControlNo');
 
@@ -138,12 +138,12 @@ class EmployeeService
                 $nominees[] = NominatedEmployee::create([
                     'event_id'          => $entry['event_id'],
                     'control_no'        => $entry['control_no'],
-                    'designation'       => $data->position ?? null,
-                    'status'            => $data->status ?? null,
-                    'full_name'         => $data->name ?? null,
-                    'sg'                => $data->sg ?? null,
-                    'level'             => $data->level ?? null,
-                    'office'            => $user->office ?? null,
+                    'designation'       => $data->Designation ?? null,
+                    'status'            => $data->Status ?? null,
+                    'full_name'         => $data->Name4 ?? null,
+                    'sg'                => $data->Grades ?? null,
+                    // 'level'             => $data->level ?? null,
+                    'office'            => $user->sub_office ?? null,
                     'nominate_reason'   => $entry['nominate_reason'] ?? null,
                     'event_schedule_id' => $entry['event_schedule_id'],
                     'nominate_status'   => 'Pending',
@@ -318,7 +318,7 @@ class EmployeeService
         }])
             ->select('ControlNo', 'name4', 'Office','Divisions','Designation', 'Status', 'Grades')
             ->where('office', $user->office)
-            ->where('Divisions', $user->division)
+            // ->where('Divisions', $user->division)
             ->when(
                 filled($user->division),
                 fn($q) => $q->where('Divisions', $user->division)

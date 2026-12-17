@@ -10,6 +10,7 @@ use App\Models\Event\Library\Speaker;
 use App\Services\Event\Library\SpeakerService;
 use App\Traits\ApiResponseTrait;
 use App\Traits\FormatsDateRanges;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Pagination\LengthAwarePaginator;
 use Illuminate\Support\Arr;
@@ -117,4 +118,18 @@ class SpeakerController extends Controller
 
         return $this->successMessage($data, 'Speaker history', 200);
     }
+
+
+    
+    public function generateSpeakerProfile(int $speakerId)
+    {
+
+        $data = $this->speakerService->speakerData($speakerId);
+
+        $pdf = Pdf::loadView('forms.resource-speaker', $data)
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('resource-speaker.pdf');
+    }
+
 }

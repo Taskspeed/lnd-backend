@@ -50,6 +50,22 @@ class EventAddSpeakerRequest extends FormRequest
             'years_of_experience' => 'nullable|integer',
             // 'resume_path',
 
+
+            'tin' => 'nullable|string',
+            'religion' => 'nullable|string',
+            'civil_status' => 'nullable|string',
+            'residential_address' => 'nullable|string',
+
+            'primary' => 'nullable|string',
+            'secondary' => 'nullable|string',
+            'trade_course' => 'nullable|string',
+            'college' => 'nullable|string',
+            'graduate_studies' => 'nullable|string',
+
+
+            'current_occupation' => 'nullable|string',
+            'organization' => 'nullable|string',
+            'year_of_experience' => 'nullable|string',
         ];
     }
 }

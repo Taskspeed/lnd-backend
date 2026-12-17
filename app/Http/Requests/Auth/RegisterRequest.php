@@ -28,8 +28,6 @@ class RegisterRequest extends FormRequest
             'username'    => 'required|string|unique:users,username',
             'password' => 'required|string|min:5',
             'office' => 'required|string',
-            'division' => 'nullable|string',
-            'sub_office' => 'nullable|string',
             'control_no' => 'required|string',
             
             'role'           => 'required|string|exists:roles,name',

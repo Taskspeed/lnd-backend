@@ -23,12 +23,16 @@ class Speaker extends Model
     'contact_number',
     'profile_photo',
     'is_active',
-  
+    'tin',
+    'religion',
+    'civil_status',
+    'residential_address'
+
   ];
 
 
 
-  protected $appends = ['speaker_id','speaker_name', 'profile_photo_url'];
+  protected $appends = ['speaker_id', 'speaker_name', 'profile_photo_url'];
   protected $hidden = [
     'id',
     'created_at',
@@ -67,5 +71,15 @@ class Speaker extends Model
   public function professionalInfo()
   {
     return $this->hasOne(SpeakerProfessionalInfo::class);
+  }
+
+  public function  speakerEducation()
+  {
+    return $this->hasOne(SpeakerEducation::class);
+  }
+
+  public function  speakerProfessional()
+  {
+    return $this->hasOne(SpeakerProfessional::class);
   }
 }

@@ -195,26 +195,30 @@ class CertificateController extends Controller
 
     private function buildCertificateData(int $nominatedEmployeeId): array
     {
-        $nominee = NominatedEmployee::findOrFail($nominatedEmployeeId);
+        $nominee  = NominatedEmployee::findOrFail($nominatedEmployeeId);
 
         $event    = Event::find($nominee->event_id);
         $schedule = EventSchedule::with('scheduleDateTime')->find($nominee->event_schedule_id);
-        $earned = $this->attendanceService->totalHours($nominatedEmployeeId);
 
+        // sync_to_arms = true  -> earned hours galing sa attendance (ARMS)
+        // sync_to_arms = false -> walang attendance, gamitin ang hours ng schedule
+        $earnedHours = $schedule?->sync_to_arms
+            ? $this->attendanceService->totalHours($nominatedEmployeeId)
+            : ($schedule?->hours ?? 0);
 
         return [
             'recipientName'  => $nominee->full_name,
             'trainingTitle'  => $event?->title_name ?? '',
-            'earned_hours'   => $earned['hours'],   // hal. 18
+            'earned_hours'   => $earnedHours,   // hal. 18
             'type_name'      => $schedule?->type_name ?? '',
             'dates'          => $schedule
                 ? $this->formatDateRanges($schedule->scheduleDateTime)
                 : null,   // hal. "October 1 - 2, 2026"
-            'venue_name'      => $schedule?->venue_name ?? '',
+            'venue_name'     => $schedule?->venue_name ?? '',
             'mode_name'      => $schedule?->mode_name ?? '',
-            'category_name'      => $schedule?->category_name ?? '',
-            'conducted_by'      => $schedule?->conducted_by ?? '',
-            'event_hours'      => $schedule?->hours ?? '',
+            'category_name'  => $schedule?->category_name ?? '',
+            'conducted_by'   => $schedule?->conducted_by ?? '',
+            'event_hours'    => $schedule?->hours ?? '',
         ];
     }
 

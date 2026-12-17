@@ -92,7 +92,7 @@ class EmployeeController extends Controller
 
         $user = Auth::user();
 
-        $employee  = NominatedEmployee::where('office', $user->office)->where('event_schedule_id', $scheduleId)->get();
+        $employee  = NominatedEmployee::where('office', $user->sub_office)->where('event_schedule_id', $scheduleId)->get();
 
         return $this->successMessage($employee, 'list of employee nominated', 200);
     }

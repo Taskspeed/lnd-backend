@@ -29,7 +29,7 @@ class DashboardController extends Controller
 
         $eventSchedule = EventSchedule::select('id', 'venue_name', 'event_id') // add mo dito yung FK column papunta sa office (hal. office_id) kung kailangan
             ->whereHas('office', function ($query) use ($userAuth) {
-                $query->where('office_name', $userAuth->office);
+                $query->where('office_name', $userAuth->sub_office);
             })
             ->with([
                 'office',
@@ -71,7 +71,7 @@ class DashboardController extends Controller
                 $query->whereBetween('schedule_date', [$start->toDateString(), $end->toDateString()]);
             })
             ->whereHas('office', function ($query) use ($userAuth) {
-                $query->where('office_name', $userAuth->office);
+                $query->where('office_name', $userAuth->sub_office);
             })
             // i-load ang LAHAT ng dates para tama ang computedStatus
             ->with('scheduleDateTime:id,schedule_date,event_schedule_id,time_in_from,time_in_to,time_out_from,time_out_to','office')

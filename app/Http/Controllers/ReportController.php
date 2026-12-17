@@ -2,14 +2,19 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\Event\EventSchedule;
 use App\Models\Report;
 use App\Traits\ApiResponseTrait;
+use App\Traits\FormatsDateRanges;
+use Barryvdh\DomPDF\Facade\Pdf;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+
 
 class ReportController extends Controller
 {
     use ApiResponseTrait;
+    use FormatsDateRanges;
 
     public function store(Request $request)
     {
@@ -35,4 +40,19 @@ class ReportController extends Controller
 
         return $this->successMessage($report, 'fetch report list', 200);
     }
+
+    public function learning_development_screening_form(int $scheduleId){
+
+        $schedule = EventSchedule::with(['event','EventScheduleDateTime','eventCore','eventTechnical','eventLeadership'])->find($scheduleId);
+
+
+        $pdf = Pdf::loadView('forms.learning-development-screening-form', $schedule)
+            ->setPaper('a4', 'portrait');
+
+        return $pdf->stream('LEARNING AND DEVELOPMENT (L&D) COMPETENCY NEEDS SCREENING FORM.pdf');
+
+       
+    }
+
+
 }

@@ -85,6 +85,14 @@ Route::get('/assessment/p', function () {
 });
 
 
+Route::get('/speaker-profile', function () {
+    return view('forms.resource-speaker');
+});
+
+Route::get('/learning-development-screening-form', function () {
+    return view('forms.learning-development-screening-form');
+});
+
 
 
 require __DIR__ . '/auth.php';

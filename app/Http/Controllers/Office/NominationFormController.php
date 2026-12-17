@@ -39,7 +39,8 @@ class NominationFormController extends Controller
 
         $nominees = NominatedEmployee::where('event_id', $eventId)
             ->where('event_schedule_id', $eventScheduleId)
-            ->where('office', $userAuth->office)
+            ->where('nominate_status', 'Pending')
+            ->where('office', $userAuth->sub_office)
             ->get();
 
         $controlNos = $nominees->pluck('control_no');
@@ -72,8 +73,8 @@ class NominationFormController extends Controller
 
         return [
             'date'          => now()->format('F d, Y'),
-            'officeName'    => $userAuth->office,
-            'office'        => $userAuth->office,
+            'officeName'    => $userAuth->sub_office,
+            'office'        => $userAuth->sub_office,
             'training_title' => $event->title_name,
             'training_date' => $this->formatTrainingDates($schedule?->scheduleDateTime ?? []),
             'office_head'   => null, // lagyan mo kung saan mo kukunin ang pangalan ng office head

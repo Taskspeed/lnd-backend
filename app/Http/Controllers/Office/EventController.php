@@ -39,9 +39,9 @@ class EventController extends Controller
             'event',
             'scheduleDateTime',
             'office' => fn($q) => $q->select('id', 'event_schedule_id', 'office_name')
-                                    ->where('office_name', $user->office),
+            ->where('office_name', $user->sub_office),
         ])
-        ->whereHas('office', fn($q) => $q->where('office_name', $user->office))
+        ->whereHas('office', fn($q) => $q->where('office_name', $user->sub_office))
         ->when($search !== '', fn($q) => $q->where(function ($w) use ($search) {
             $w->whereHas('event', fn($e) => $e->where('title_name', 'like', "%{$search}%"))
               ->orWhere('conducted_by', 'like', "%{$search}%");

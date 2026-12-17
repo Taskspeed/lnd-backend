@@ -28,7 +28,7 @@ class UpdateUserRequest extends FormRequest
             'username'    => 'required|string|unique:users,username,' . $this->route('userId'),
             'password' => 'nullable|string|min:5',
             'office' => 'required|string',
-            'division' => 'nullable|string',
+         
             'control_no' => 'required|string',
             'isActive' => 'nullable|boolean',
             'role'           => 'required|string|exists:roles,name',

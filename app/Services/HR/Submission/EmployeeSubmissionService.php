@@ -4,6 +4,7 @@ namespace App\Services\HR\Submission;
 
 use App\Models\Employee\NominatedEmployee;
 use App\Models\Event\EmployeeFormSubmission;
+use App\Models\Event\EventForm;
 use App\Models\Forms\LAMR\LearningApplicationMonitoringForm;
 use App\Models\Forms\LAP\LearningApplicationPlanForm;
 use App\Models\Forms\LES\EvaluationInstrument;
@@ -136,11 +137,13 @@ class EmployeeSubmissionService
         ];
     }
 
-    private const REQUIRED_APPROVALS = 6;
+   
 
  public function submitted(int $perPage, Request $request, int $scheduleId, ?string $office = null, ?string $formStatus = null, ?string $certificateStatus = null)
 {
-    $required = self::REQUIRED_APPROVALS;
+    $required = EventForm::where('event_schedule_id', $scheduleId)
+    ->distinct('id')   // palitan ng actual na column name ng form
+    ->count('id');
 
     $approvedSub = fn($q) => $q
         ->whereColumn('employee_form_submissions.event_id', 'nominated_employees.event_id')

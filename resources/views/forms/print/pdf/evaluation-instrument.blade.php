@@ -64,6 +64,24 @@
 
     .lines { white-space: pre-line; line-height: 1.7; margin-top: 4px; min-height: 70px; border-bottom: 1px solid #000; }
     .lines2 { border-bottom: 1px solid #000; height: 18px; }
+     .participant {
+    margin: 24px 14px 0;
+    font-family: 'Times New Roman', Times, serif;
+    text-align: center;          /* <-- added */
+}
+
+.p-line {
+    display: inline-block;
+    border-bottom: 1px solid #000;
+    padding: 0 12px;     /* <-- konting espasyo sa kaliwa't kanan ng pangalan */
+    text-align: center;
+}
+
+.p-cap {                         /* <-- added */
+    text-align: center;
+    font-size: 10.5px;
+}
+
 </style>
 </head>
 <body>
@@ -135,6 +153,10 @@
         @endif
 
     </div>
+          <div class="participant">
+            Participant: <span class="p-line">{{ $participant ?? '' }}</span>
+            <div class="p-cap">(Signature over printed name)</div>
+        </div>
 
     <div class="footer">
         <img src="{{ public_path('assets/image/footer.jpg') }}" alt="">

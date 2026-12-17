@@ -2,6 +2,7 @@
 
 namespace App\Services\Forms\Print;
 
+use App\Models\Employee\NominatedEmployee;
 use App\Models\Event\EmployeeFormSubmission;
 use App\Models\Event\EventSchedule;
 use App\Models\Forms\LAMR\LearningApplicationMonitoringForm;
@@ -402,11 +403,13 @@ public function resourceSpeakerEvaluationData(int $submissionId): array
             ->map(fn ($eval) => ((int) $eval->{$col}) ?: null)
             ->all();
     }
+    $name_employee = NominatedEmployee::select('control_no','full_name')->where('control_no', $form->control_no)->first();
 
     return [
         'event'       => $form->event,
         'date'        => $form->date,
         'venue'       => $form->venue,
+       'participant' => $name_employee->full_name,
         'provider'    => $form->learning_service_provider,
         'speakers'    => $evals->keys()->map(fn ($i) => $names[$i] ?? '')->all(),
         'rows'        => $rows,

@@ -368,7 +368,9 @@ class LearningApplicationPlanFormService
             $learning_application_form->control_no,
             (int) $validated['event_schedule_id'],
             $validated['image'],
-            'forms'
+            'forms',
+            $validated['image']->getClientOriginalName()   // <-- added
+
         );
 
         // Save file path to database

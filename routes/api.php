@@ -8,6 +8,7 @@ use App\Http\Controllers\Erms\Assessment\AssessmentController as ErmsAssessmentC
 use App\Http\Controllers\Erms\Certificate\CertificateController as CertificateCertificateController;
 use App\Http\Controllers\Erms\Documents\DocumentController;
 use App\Http\Controllers\Erms\EmployeeEventController;
+use App\Http\Controllers\Erms\Form\EmployeeCascadingController;
 use App\Http\Controllers\Erms\Form\EmployeeEvalautionInstrumentController;
 use App\Http\Controllers\Erms\Form\EmployeeLearnerProgressFormController;
 use App\Http\Controllers\Erms\Form\EmployeeLearningApplicationMonitoringFormController;
@@ -25,6 +26,7 @@ use App\Http\Controllers\Event\Library\EventTypeController;
 use App\Http\Controllers\Event\Library\EventVenueController;
 use App\Http\Controllers\Event\Library\SpeakerController;
 use App\Http\Controllers\Event\ScheduleController;
+use App\Http\Controllers\Feedback\FeedBackController;
 use App\Http\Controllers\File\ExcelController;
 use App\Http\Controllers\File\PDFController;
 use App\Http\Controllers\HR\AssessmentResultController;
@@ -36,22 +38,27 @@ use App\Http\Controllers\HR\OfficeEmployeeController;
 use App\Http\Controllers\Mobile\EventAttendanceController;
 use App\Http\Controllers\Mobile\QR\ScanController;
 use App\Http\Controllers\NotificationController;
-use App\Http\Controllers\Office\BpmController;
-use App\Http\Controllers\Office\DashboardController as OfficeDashboardController;
 
+use App\Http\Controllers\Office\BpmController;
+
+use App\Http\Controllers\Office\DashboardController as OfficeDashboardController;
 use App\Http\Controllers\Office\EmployeeController;
 
 use App\Http\Controllers\Office\EventController as OfficeEventController;
+
 use App\Http\Controllers\Office\NominationFormController;
-
 use App\Http\Controllers\Office\OfficeController;
-
+use App\Http\Controllers\Office\PostActivityReportController;
 use App\Http\Controllers\Print\FormPdfController;
 use App\Http\Controllers\ReportController;;
+
 use App\Http\Controllers\User\PermissionController;
 use App\Http\Controllers\User\RoleController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
+
+
+
 
 
 
@@ -166,12 +173,17 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/image/{evaluationInstrumentId}', [EmployeeEvalautionInstrumentController::class, 'viewImage'])->withoutMiddleware(['auth:sanctum']);
         });
 
+        Route::prefix('cascading')->group(function () {
+            Route::get('/employee/{nominatedEmployeeId}', [EmployeeCascadingController::class, 'cascading'])->withoutMiddleware(['auth:sanctum']);
+        });
+
 
         Route::prefix('resource-speaker-evaluation')->group(function () {
             Route::post('/store', [EmployeeTrainingEvaluationController::class, 'store'])->withoutMiddleware(['auth:sanctum']);
             Route::put('/upload/supporting/image/{resourceSpeakerEvaluationId}', [EmployeeTrainingEvaluationController::class, 'upload'])->withoutMiddleware(['auth:sanctum']);
             Route::get('/image/{resourceSpeakerEvaluationId}', [EmployeeTrainingEvaluationController::class, 'viewImage'])->withoutMiddleware(['auth:sanctum']);
         });
+
 
         Route::prefix('document')->group(function () {
             Route::post('/store', [DocumentController::class, 'storeDocument'])->withoutMiddleware(['auth:sanctum']);
@@ -199,8 +211,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('/form-submissions/{submissionId}/pdf/learning-application-monitoring', [FormPdfController::class, 'learningApplicationMonitoring'])->withoutMiddleware(['auth:sanctum']);
             Route::get('/form-submissions/{submissionId}/pdf/resource-speaker-evaluation', [FormPdfController::class, 'resourceSpeakerEvaluation'])->withoutMiddleware(['auth:sanctum']);
             Route::get('/form-submissions/{submissionId}/pdf/evaluation-instrument', [FormPdfController::class, 'evaluationInstrument'])->withoutMiddleware(['auth:sanctum']);
-
-            });
+        });
 
         Route::prefix('assessment')->group(function () {
 
@@ -209,7 +220,7 @@ Route::middleware('auth:sanctum')->group(function () {
             Route::get('{assessmentId}/result', [ErmsAssessmentController::class, 'myResult'])->withoutMiddleware(['auth:sanctum']);
         });
 
-         Route::prefix('incomplete-attendance')->group(function () {
+        Route::prefix('incomplete-attendance')->group(function () {
             Route::get('/generate/{nominatedEmployeeId}', [EmployeeNonAttendanceController::class, 'generateNonAttendance'])->withoutMiddleware(['auth:sanctum']);
             Route::post('/upload/justification', [EmployeeNonAttendanceController::class, 'uploadNonAttendance'])->withoutMiddleware(['auth:sanctum']);
             Route::get('/view/justification/{employeeNonAttendanceId}', [EmployeeNonAttendanceController::class, 'viewImageNonAttendance'])->withoutMiddleware(['auth:sanctum']);
@@ -246,7 +257,6 @@ Route::middleware(['auth:sanctum', 'role:office_admin'])->group(function () {
             Route::put('/nominated-employee/{nominatedEmployeeId}/reason', [EmployeeController::class, 'editReason']);
             Route::delete('/delete/{nominatedEmployeeId}', [EmployeeController::class, 'destory']); //  employee remove on the nominated event
             Route::get('/leave/application/checker', [EmployeeController::class, 'leaveApplicationChecker']);
-
         });
 
         Route::prefix('event')->group(function () {
@@ -258,6 +268,7 @@ Route::middleware(['auth:sanctum', 'role:office_admin'])->group(function () {
 
         Route::prefix('form')->group(function () {
             Route::get('/inhouse-nomination/{eventId}/{eventScheduleId}', [NominationFormController::class, 'inHouseNomination']);
+            Route::get('/post-activity-report/{eventId}', [PostActivityReportController::class, 'generatePostActivityReport']);
         });
 
         Route::prefix('bpm')->group(function () {
@@ -418,9 +429,9 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
             Route::prefix('attendance')->group(function () {
                 // Route::get('/{nominatedEmployeeId}', [EmployeeAttendanceController::class, 'show']);
                 Route::get('/data/{nominatedEmployeeId}', [EmployeeAttendanceController::class, 'show'])->withoutMiddleware([
-                'auth:sanctum',
-                'role:hr_admin'
-            ]);
+                    'auth:sanctum',
+                    'role:hr_admin'
+                ]);
                 // Route::post('/present', [EmployeeAttendanceController::class, 'store']);
             });
 
@@ -438,6 +449,21 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
             Route::get('/employee/score/{assessmentId}', [AssessmentResultController::class, 'listOfEmployeeScore']);
             Route::get('/summary/{assessmentId}', [AssessmentResultController::class, 'assessmentSummary']);
         });
+
+        Route::prefix('feedback')->group(function () {
+
+            Route::get('/{feedbackId}', [FeedBackController::class, 'show']);
+            Route::post('store/', [FeedBackController::class, 'store']);
+            // Route::get('/employee/score/{assessmentId}', [AssessmentResultController::class, 'listOfEmployeeScore']);
+            // Route::get('/summary/{assessmentId}', [AssessmentResultController::class, 'assessmentSummary']);
+        });
+
+        
+        Route::prefix('speaker')->group(function () {
+            Route::get('generate/{speakerId}', [SpeakerController::class, 'generateSpeakerProfile']);
+
+      
+        });
     });
 
 
@@ -445,7 +471,7 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
     Route::prefix('user')->group(function () {
         Route::get('/index', [UserController::class, 'index']);
         Route::post('/register', [AuthController::class, 'register']);
-         Route::get('/structure', [AuthController::class, 'officeStructure']);
+        Route::get('/structure', [AuthController::class, 'officeStructure']);
         Route::put('/update/{userId}', [AuthController::class, 'update']);
         Route::delete('/delete/{userId}', [UserController::class, 'destroy']);
     });

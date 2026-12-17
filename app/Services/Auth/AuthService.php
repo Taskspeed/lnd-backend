@@ -25,7 +25,7 @@ class AuthService
                 'control_no' => $validated['control_no'],
                 'isActive' => true,
                 'password'   => Hash::make($validated['password']),
-                'office'     => $officeUnit->main_office,
+                'office'     => $officeUnit->main_office ?? null,
                 'division' => $officeUnit->division ?? null,
                 'sub_office' => $officeUnit->sub_office ?? null,
             ]);
@@ -81,6 +81,7 @@ class AuthService
         return DB::transaction(function () use ($validated, $userId) {
 
             $user = User::find($userId);
+              $officeUnit = OfficeUnit::where('office_name', $validated['office'])->first();
 
             if (!$user) {
                 throw new \Exception('User not found');
@@ -89,8 +90,9 @@ class AuthService
             $data = [
                 'name'       => $validated['name'],
                 'username'   => $validated['username'],
-                'office'     => $validated['office'],
-                'division'     => $validated['division'],
+                'office'     => $officeUnit->main_office ?? null,
+                'division' => $officeUnit->division ?? null,
+                'sub_office' => $officeUnit->sub_office ?? null,
                 'control_no' => $validated['control_no'],
                 'isActive' => $validated['isActive'] ?? null,
             ];
