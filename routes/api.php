@@ -25,6 +25,7 @@ use App\Http\Controllers\Event\Library\EventTitleController;
 use App\Http\Controllers\Event\Library\EventTypeController;
 use App\Http\Controllers\Event\Library\EventVenueController;
 use App\Http\Controllers\Event\Library\SpeakerController;
+use App\Http\Controllers\Event\Request\EventRequestController;
 use App\Http\Controllers\Event\ScheduleController;
 use App\Http\Controllers\Feedback\FeedBackController;
 use App\Http\Controllers\File\ExcelController;
@@ -40,22 +41,22 @@ use App\Http\Controllers\Mobile\QR\ScanController;
 use App\Http\Controllers\NotificationController;
 
 use App\Http\Controllers\Office\BpmController;
-
 use App\Http\Controllers\Office\DashboardController as OfficeDashboardController;
+
 use App\Http\Controllers\Office\EmployeeController;
 
 use App\Http\Controllers\Office\EventController as OfficeEventController;
-
 use App\Http\Controllers\Office\NominationFormController;
 use App\Http\Controllers\Office\OfficeController;
 use App\Http\Controllers\Office\PostActivityReportController;
 use App\Http\Controllers\Print\FormPdfController;
-use App\Http\Controllers\ReportController;;
 
+use App\Http\Controllers\ReportController;;
 use App\Http\Controllers\User\PermissionController;
 use App\Http\Controllers\User\RoleController;
 use App\Http\Controllers\User\UserController;
 use Illuminate\Support\Facades\Route;
+
 
 
 
@@ -264,6 +265,15 @@ Route::middleware(['auth:sanctum', 'role:office_admin'])->group(function () {
             Route::get('/view-event/{scheduleId}', [OfficeEventController::class, 'show']);
             Route::get('/employee/nominate/{scheduleId}', [EmployeeController::class, 'employeeNominatedByOffice']); // list of employee nominated
 
+
+            Route::prefix('request')->group(function () {
+            Route::post('/store', [EventRequestController::class, 'storeRequest']);
+            Route::get('/show', [EventRequestController::class, 'indexRequest']);
+            Route::get('/list', [EventRequestController::class, 'indexRequest']);
+            Route::post('/nominate-employee', [EventRequestController::class, 'storeEmployeeRequest']);
+            // Route::get('/employee-nominated', [EventRequestController::class, 'storeEmployeeRequest']);
+
+        });
         });
 
         Route::prefix('form')->group(function () {
@@ -453,7 +463,7 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
         Route::prefix('feedback')->group(function () {
 
             Route::get('/{feedbackId}', [FeedBackController::class, 'show']);
-            Route::post('store/', [FeedBackController::class, 'store']);
+            Route::post('/store', [FeedBackController::class, 'store']);
             // Route::get('/employee/score/{assessmentId}', [AssessmentResultController::class, 'listOfEmployeeScore']);
             // Route::get('/summary/{assessmentId}', [AssessmentResultController::class, 'assessmentSummary']);
         });
@@ -461,12 +471,23 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
         
         Route::prefix('speaker')->group(function () {
             Route::get('generate/{speakerId}', [SpeakerController::class, 'generateSpeakerProfile']);
-
-      
         });
+
+        Route::prefix('request')->group(function () {
+            Route::get('/list', [EventRequestController::class, 'getEventRequest']);
+            Route::get('/show/{eventRequestedId}', [EventRequestController::class, 'getShowEvent'])->withoutMiddleware([
+                    'auth:sanctum',
+                    'role:hr_admin'
+                ]);
+            Route::get('/{eventRequestedId}/document/{field}', [EventRequestController::class, 'viewDocument'])->withoutMiddleware([
+                    'auth:sanctum',
+                    'role:hr_admin'
+                ]);
+            Route::post('/approve/{eventRequestedId}', [EventRequestController::class, 'approve']); // for approved
+            Route::post('/disapprove/{eventRequestedId}', [EventRequestController::class, 'disapprove']); // for approved
+
+            });
     });
-
-
 
     Route::prefix('user')->group(function () {
         Route::get('/index', [UserController::class, 'index']);

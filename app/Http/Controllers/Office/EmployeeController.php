@@ -5,7 +5,6 @@ namespace App\Http\Controllers\Office;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Office\NominatedEmployeeRequest;
 use App\Models\Employee\NominatedEmployee;
-use App\Models\LMS\LeaveApplication;
 use App\Services\Office\EmployeeService;
 use App\Traits\ApiResponseTrait;
 use Illuminate\Http\Request;

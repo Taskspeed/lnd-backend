@@ -38,11 +38,15 @@ class OfficeSeeder extends Seeder
             ['office_name' => 'OFFICE OF THE CITY VICE MAYOR / SANGGUNIANG PANLUNGSOD'],
 
             // MAYOR
-            ['office_name' => 'OFFICE OF THE CITY MAYOR - CITY INFORMATION OFFICE (CIO)'],
-            ['office_name' => 'OFFICE OF THE CITY MAYOR - CITY SPORTS OFFICE (CSO)'],
-            ['office_name' => 'OFFICE OF THE CITY MAYOR - TAGUM CITY YOUTH DEVELOPMENT OFFICE (TCYDO)'],
-            ['office_name' => 'OFFICE OF THE CITY MAYOR - TAGUM CITY BUSINESS AND INCENTIVE CENTER (TCBIC)'],
-            ['office_name' => 'OFFICE OF THE CITY MAYOR - BUSINESS PERMIT & LICENSING OFFICE'],
+            ['office_name' => 'CMO - BUSINESS PERMIT & LICENSING DIVISION'],
+            ['office_name' => 'CMO - CITY EDUCATION AND DEVELOPMENT DIVISION'],
+            ['office_name' => 'CMO - CITY INFORMATION OFFICE'],
+            ['office_name' => 'CMO - GENDER AND DEVELOPMENT (SOCIAL SERVICES)'],
+            ['office_name' => 'CMO- TAGUM CITY YOUTH OFFICE'],
+            ['office_name' => 'CMO- TAGUM CITY SPORTS OFFICE'],
+            ['office_name' => 'CMO - TAGUM CITY BUSINESS & INCENTIVES CENTER'],
+
+
             // ['office_name' => 'OFFICE OF THE CITY MAYOR - CITY ANTI-DRUG & ABUSE COUNCIL (CADAC)'],
             // ['office_name' => 'OFFICE OF THE CITY MAYOR - INTERNAL AUDIT SERVICES'],
             // ['office_name' => 'OFFICE OF THE CITY MAYOR - BIDS & AWARDS COMMITTEE (BAC) SECRETARIAT'],
@@ -52,9 +56,21 @@ class OfficeSeeder extends Seeder
             ['office_name' => 'OFFICE OF THE SANGGUNIANG PANLUNGSOD'],
             ['office_name' => 'OFFICE OF THE SECRETARY TO THE SANGGUNIAN'],
 
-   
 
-     
+            // administrator
+            ['office_name' => 'CMO - BIDS & AWARDS COMMITTEE SECRETARIAT AND PROCUREMENT'],
+
+            ['office_name' => 'CMO - INTERNAL AUDIT SERVICES DIVISION'],
+            ['office_name' => 'CMO - INTERNAL AUDIT SERVICES DIVISION'],
+
+            //ceo
+            ['office_name' => 'CEO - ADMINISTRATIVE AND SUPPORT SERVICES DIVISION'],
+            ['office_name' => 'CEO - BUILDING AND INDUSTRIAL SAFETY DIVISION'],
+            ['office_name' => 'CEO - CONSTRUCTION DIVISION'],
+            ['office_name' => 'CEO - ELECTRICAL AND INSTALLATION MAINTENANCE DIVISION'],
+            ['office_name' => 'CEO - MAINTENANCE DIVISION'],
+            ['office_name' => 'CEO - MOTORPOOL DIVISION'],
+            ['office_name' => 'CEO - MOTORPOOL DIVISION'],
         ];
 
         foreach ($offices as $office) {
