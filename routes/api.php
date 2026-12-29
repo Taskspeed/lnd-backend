@@ -268,7 +268,8 @@ Route::middleware(['auth:sanctum', 'role:office_admin'])->group(function () {
 
             Route::prefix('request')->group(function () {
             Route::post('/store', [EventRequestController::class, 'storeRequest']);
-            Route::get('/show', [EventRequestController::class, 'indexRequest']);
+            Route::delete('/delete/{eventRequestedId}', [EventRequestController::class, 'deleteRequest']);
+            // Route::get('/show', [EventRequestController::class, 'indexRequest']);
             Route::get('/list', [EventRequestController::class, 'indexRequest']);
             Route::post('/nominate-employee', [EventRequestController::class, 'storeEmployeeRequest']);
             // Route::get('/employee-nominated', [EventRequestController::class, 'storeEmployeeRequest']);
@@ -404,7 +405,8 @@ Route::middleware(['auth:sanctum', 'role:hr_admin'])->group(function () {
         Route::get('/details/{eventId}/{eventScheduleId}', [EventController::class, 'eventDetails']);
         Route::get('/nominated-employee/{eventId}/{eventScheduleId}', [EventController::class, 'show']);
         Route::delete('/delete/{eventId}', [EventController::class, 'destory']);
-
+        Route::get('/details-offices/{eventId}', [EventController::class, 'eventDetailsOffice']);
+        
         Route::prefix('schedule')->group(function () {
             Route::post('/store', [ScheduleController::class, 'store']);
             Route::put('/edit/{eventScheduleId}', [ScheduleController::class, 'edit']);

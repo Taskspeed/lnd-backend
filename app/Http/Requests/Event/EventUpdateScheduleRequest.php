@@ -36,7 +36,7 @@ class EventUpdateScheduleRequest extends FormRequest
             'conducted_by' => 'nullable|string',
             'learning_intervention' => 'nullable|string',
             'sync_to_arms' => 'nullable|boolean',
-    
+            'training_classification' => 'nullable|string',
             'is_assessment_open' => 'nullable|boolean',
 
             'form_open_date' => 'nullable|date_format:Y-m-d h:i A',

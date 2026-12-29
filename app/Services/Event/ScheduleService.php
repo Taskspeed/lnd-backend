@@ -301,6 +301,7 @@ class ScheduleService
                 'sg_from'   => $validated['sg_from'] ?? null,
                 'sg_to'  => $validated['sg_to'] ?? null,
                 'is_assessment_open' => $validated['is_assessment_open'] ?? false,
+                'training_classification' => $validated['training_classification']  ?? null,
             ]);
 
             $schedule->employeeTag()->delete();

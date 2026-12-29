@@ -122,4 +122,16 @@ class EventController extends Controller
             return $this->errorMessage($e->getMessage(), 500);
         }
     }
+
+    public function eventDetailsOffice(int $eventId)
+    {
+
+        try {
+            $result = $this->eventService->event($eventId);
+
+            return $this->successMessage($result, 'success fetch', 200,);
+        } catch (\Exception $e) {
+            return $this->errorMessage($e->getMessage(), 500);
+        }
+    }
 }

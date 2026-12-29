@@ -37,7 +37,8 @@ class EventSchedule extends Model
         'form_due_date',
         'sg_from',
         'sg_to',
-         'is_assessment_open'
+        'is_assessment_open',
+        'training_classification'
     ];
 
     protected $casts = [
@@ -51,9 +52,9 @@ class EventSchedule extends Model
         'sg_to' => 'integer',
         'sg_from' => 'integer',
         //  'form_open_date' => 'immutable_datetime',
-         'is_assessment_open'=> 'boolean',
-         'form_open_date' => 'datetime:M j, Y \a\t g:i A',
-          'form_due_date' => 'datetime:M j, Y \a\t g:i A', // kahit may format, Carbon pa rin ang value
+        'is_assessment_open' => 'boolean',
+        'form_open_date' => 'datetime:M j, Y \a\t g:i A',
+        'form_due_date' => 'datetime:M j, Y \a\t g:i A', // kahit may format, Carbon pa rin ang value
 
     ];
 
@@ -98,10 +99,17 @@ class EventSchedule extends Model
     {
         return  $this->hasMany(EventDepartment::class);
     }
-    // public function speaker()
-    // {
-    //     return  $this->hasMany(EventSpeaker::class);
-    // }
+    public function speaker()
+    {
+        return $this->hasManyThrough(
+            EventSpeaker::class,
+            EventScheduleDateTime::class,
+            'event_schedule_id',      // Foreign key sa schedule_date_times
+            'schedule_date_time_id',  // Foreign key sa event_speakers
+            'id',                     // Local key sa event_schedules
+            'id'                      // Local key sa schedule_date_times
+        );
+    }
     public function nominatedEmployee()
     {
         return $this->hasMany(NominatedEmployee::class);
@@ -142,18 +150,20 @@ class EventSchedule extends Model
 
     //     return $this->hasMany(EventAssessment::class);
     // }
-    
+
     public function form()
     {
         return  $this->hasMany(EventForm::class);
     }
 
-    public function assessments() { return $this->hasMany(Assessment::class); }
- 
+    public function assessments()
+    {
+        return $this->hasMany(Assessment::class);
+    }
 
-      public function employeeSubmission()
+
+    public function employeeSubmission()
     {
         return $this->hasMany(EmployeeFormSubmission::class);
     }
-
 }

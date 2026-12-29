@@ -413,6 +413,7 @@ class EventService
                 'sg_from'   => $validated['sg_from'] ?? null,
                 'sg_to'  => $validated['sg_to'] ?? null,
                 'is_assessment_open' => $validated['is_assessment_open'] ?? false,
+            'training_classification' => $validated['training_classification']  ?? null,
             ]);
 
             // ---------- save into ARMS (Tblevent) ----------
@@ -656,4 +657,24 @@ class EventService
 
         return $event;
     }
+
+ public function event(int $eventId)
+{
+    $event = Event::with([
+        'schedule' => function ($query) use ($eventId) {
+            $query->with([
+                'scheduleDateTime.speakers',
+                'office',
+                'form',
+            ])
+                ->where('event_id', $eventId);
+        }
+    ])->find($eventId);
+
+    if (!$event) {
+        throw new \Exception('Event not found');
+    }
+
+    return $event;
+}
 }

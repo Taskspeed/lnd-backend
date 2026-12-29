@@ -22,7 +22,8 @@ class EventRequest extends Model
         'training_classification',
         'activity',
         'remarks',
-        'conducted_by'
+        'conducted_by',
+        'source'
     ];
       protected $hidden = [
         'updated_at',

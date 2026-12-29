@@ -47,6 +47,22 @@ class EventRequestController extends Controller
         }
     }
 
+    public function deleteRequest(int $eventRequestedId)
+    {
+        $user = Auth::user();
+
+        try {
+            $this->eventRequestService->deleteEventRequest($eventRequestedId, $user->sub_office);
+
+            return $this->successMessage(null, 'Event request deleted successfully', 200);
+        } catch (\Throwable $e) {
+            $status = in_array($e->getCode(), [400, 403, 404, 409, 422], true) ? $e->getCode() : 500;
+
+            return $this->errorMessage($e->getMessage(), $status);
+        }
+    }
+
+
     public function indexRequest()
     {
 

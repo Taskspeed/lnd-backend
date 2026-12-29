@@ -86,6 +86,29 @@ class EventRequestService
         }
     }
 
+    public function deleteEventRequest(int $eventRequestedId, ?string $officeName): void
+    {
+        $eventRequest = EventRequest::find($eventRequestedId);
+
+        if (!$eventRequest) {
+            throw new \Exception('Event request not found.', 404);
+        }
+
+        if ($officeName !== null && $eventRequest->office_name !== $officeName) {
+            throw new \Exception('You are not authorized to delete this event request.', 403);
+        }
+
+        if (strtolower((string) $eventRequest->status) === 'approved') {
+            throw new \Exception('Approved event request cannot be deleted.', 422);
+        }
+
+        DB::transaction(function () use ($eventRequest) {
+            $eventRequest->delete();
+        });
+
+        Storage::disk('local')->deleteDirectory("event-requests/{$eventRequest->id}");
+    }
+
     public function eventListRequest(string $officeName)
     {
         return EventRequest::with('eventScheduleRequest')
@@ -148,6 +171,7 @@ class EventRequestService
                 'sg_from'   => $validated['sg_from'] ?? null,
                 'sg_to'  => $validated['sg_to'] ?? null,
                 'is_assessment_open' => $validated['is_assessment_open'] ?? false,
+            'training_classification' => $validated['training_classification']  ?? null,
             ]);
 
             // ---------- save into ARMS (Tblevent) ----------
